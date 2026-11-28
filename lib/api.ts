@@ -1,3 +1,5 @@
+import type { BoardData } from "./boards";
+
 export type User = { id: number; email: string; is_pro: boolean; google?: { drive: boolean; calendar: boolean } };
 export type Subject = { id: number; name: string; position: number };
 export type Entry = { subject: number; date: string; text: string };
@@ -44,6 +46,8 @@ export type PublicReport = {
   subjects: ProjectSubject[];
   tickets: { id: number; title: string; date: string; subject: number | null; done: boolean }[];
 };
+export type BoardItem = { id: number; title: string; updated_at: string; items: number };
+export type BoardDetail = BoardItem & { version: number; data: BoardData };
 export type NoteListItem = { id: number; title: string; snippet: string; updated_at: string; mine: boolean; folder: number | null; can_edit: boolean; owner: string; shared: boolean };
 export type NoteFolder = { id: number; name: string; count: number };
 export type NotesList = { mine: NoteListItem[]; shared: NoteListItem[]; folders: NoteFolder[] };
@@ -223,6 +227,11 @@ export const api = {
   drive: () => call<DriveStatus>("/drive"),
   driveConnect: (back = "") => call<{ url: string }>("/drive/connect", { method: "POST", body: body({ back }) }),
   driveDisconnect: (force = false) => call<{ ok: boolean; failed: number }>(`/drive${force ? "?force=1" : ""}`, { method: "DELETE" }),
+  boards: () => call<BoardItem[]>("/boards"),
+  board: (id: number) => call<BoardDetail>(`/boards/${id}`),
+  createBoard: () => call<BoardDetail>("/boards", { method: "POST", body: body({}) }),
+  saveBoard: (id: number, p: { title?: string; data?: BoardData; base_version?: number }, keepalive = false) => call<BoardDetail>(`/boards/${id}`, { method: "PATCH", body: body(p), keepalive }),
+  deleteBoard: (id: number) => call<void>(`/boards/${id}`, { method: "DELETE" }),
   noteFolders: () => call<NoteFolder[]>("/note-folders"),
   createFolder: (name: string) => call<NoteFolder>("/note-folders", { method: "POST", body: body({ name }) }),
   renameFolder: (id: number, name: string) => call<NoteFolder>(`/note-folders/${id}`, { method: "PATCH", body: body({ name }) }),

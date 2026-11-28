@@ -13,6 +13,7 @@ import { applyTheme, effectiveTheme, getTheme, type ThemeChoice } from "@/lib/th
 import LogoMark from "./LogoMark";
 import NotificationBell from "./NotificationBell";
 import AppTabs from "./AppTabs";
+import PlannerTabs from "./PlannerTabs";
 import DateNav from "./DateNav";
 import HiddenList from "./HiddenList";
 import ViewToggle from "./ViewToggle";
@@ -442,6 +443,8 @@ function PlannerInner() {
           )}
         </div>
       </header>
+
+      <PlannerTabs on="tasks" />
 
       {(phone || view === "week") && <div className="dateBar">{dateNav}</div>}
 

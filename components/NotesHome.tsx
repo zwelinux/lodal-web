@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError, token, type NoteListItem, type NotesList } from "@/lib/api";
 import { ask, askText } from "./DialogHost";
 import { ago } from "@/lib/ago";
+import PlannerTabs from "./PlannerTabs";
 import SimpleBar from "./SimpleBar";
 
 /** All your notes, and the ones other people shared with you. */
@@ -94,6 +95,7 @@ export default function NotesHome() {
   return (
     <div className="app narrow">
       <SimpleBar />
+      <PlannerTabs on="notes" />
       <main className="projWrap">
         <h1 className="pageTitle">Notes</h1>
         <p className="pageSub">Write things down once. Keep them, or send a link to a client.</p>

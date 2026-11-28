@@ -10,7 +10,7 @@ export default function SetupGate({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   useEffect(() => {
-    if (FREE.some((p) => path.startsWith(p)) || !token.get()) return;
+    if (FREE.some((p) => path.startsWith(p)) || !token.get() || "ReactNativeWebView" in window) return; // the phone app has its own setup step
     api
       .me()
       .then((u) => {
