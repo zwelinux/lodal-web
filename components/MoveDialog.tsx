@@ -1,47 +1,80 @@
 "use client";
 import { useEffect, useState } from "react";
-import { addDays, longDay, today } from "@/lib/dates";
+import { addDays, dayNum, fromISO, longDay, monthShort, toISO, today, weekdayShort } from "@/lib/dates";
 import type { OverdueItem } from "@/lib/overdue";
 import Icon from "./Icon";
 
-/** Pick the day a task moves to: the next few days, or any date. */
+const firstOfMonth = (iso: string) => iso.slice(0, 8) + "01";
+
+/** Pick the day a task moves to: three quick choices, or any day on the calendar. One tap moves it. */
 export default function MoveDialog({ item, onPick, onClose }: { item: OverdueItem; onPick: (item: OverdueItem, date: string) => void; onClose: () => void }) {
-  const [other, setOther] = useState("");
   const t = today();
-  const days = Array.from({ length: 4 }, (_, i) => addDays(t, i)).filter((d) => d !== item.date);
+  const [month, setMonth] = useState(firstOfMonth(item.date > t ? item.date : t));
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [onClose]);
 
+  const quick = [
+    { label: "Today", date: t },
+    { label: "Tomorrow", date: addDays(t, 1) },
+    { label: "In a week", date: addDays(t, 7) },
+  ];
+  const first = fromISO(month);
+  const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const blanks = (first.getDay() + 6) % 7;
+  const shift = (n: number) => setMonth(toISO(new Date(first.getFullYear(), first.getMonth() + n, 1)));
+
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="dialog moveDialog" role="dialog" aria-modal="true" aria-label="Move to another day" onClick={(e) => e.stopPropagation()}>
-        <div className="dialogHead">
-          <h2>Move to…</h2>
+    <div className="overlay sheetOverlay" onClick={onClose}>
+      <div className="moveSheet" role="dialog" aria-modal="true" aria-label="Move to another day" onClick={(e) => e.stopPropagation()}>
+        <div className="moveHead">
+          <div>
+            <h2>Move to</h2>
+            <p>{item.text}</p>
+          </div>
           <button className="iconBtn" aria-label="Close" title="Close" onClick={onClose}>
             <Icon name="x" />
           </button>
         </div>
-        <p className="moveWhat">{item.text}</p>
-        {days.map((d) => (
-          <button key={d} className="btn" onClick={() => onPick(item, d)}>
-            {longDay(d)}
+        <div className="moveQuick">
+          {quick.map((q) => (
+            <button key={q.label} disabled={q.date === item.date} onClick={() => onPick(item, q.date)}>
+              <b>{q.label}</b>
+              <small>
+                {weekdayShort(q.date)} {dayNum(q.date)} {monthShort(q.date)}
+              </small>
+            </button>
+          ))}
+        </div>
+        <div className="moveMonth">
+          <button className="iconBtn" onClick={() => shift(-1)} disabled={month <= t} aria-label="Previous month" title="Previous month">
+            <Icon name="left" />
           </button>
-        ))}
-        <form
-          className="moveOther"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (other >= t) onPick(item, other);
-          }}
-        >
-          <input type="date" value={other} min={t} onChange={(e) => setOther(e.target.value)} aria-label="Another date" required />
-          <button className="btn primary ico" aria-label="Move to this date" title="Move to this date">
-            <Icon name="check" />
+          <b>{first.toLocaleDateString("en", { month: "long", year: "numeric" })}</b>
+          <button className="iconBtn" onClick={() => shift(1)} aria-label="Next month" title="Next month">
+            <Icon name="right" />
           </button>
-        </form>
+        </div>
+        <div className="moveGrid">
+          {["M", "T", "W", "T", "F", "S", "S"].map((w, i) => (
+            <span key={`w${i}`} aria-hidden="true">
+              {w}
+            </span>
+          ))}
+          {Array.from({ length: blanks }, (_, i) => (
+            <i key={`b${i}`} />
+          ))}
+          {Array.from({ length: count }, (_, i) => {
+            const d = addDays(month, i);
+            return (
+              <button key={d} className={`${d === t ? "today" : ""} ${d === item.date ? "from" : ""}`} disabled={d < t || d === item.date} onClick={() => onPick(item, d)} aria-label={longDay(d)}>
+                {i + 1}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

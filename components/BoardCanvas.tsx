@@ -767,6 +767,12 @@ export default function BoardCanvas({ publicToken }: { publicToken?: string }) {
               ) : (
                 <span>{n.text || (n.kind === "text" ? "Text" : "")}</span>
               )}
+              {n.kind === "text" && tool === "select" && !readOnly && on.has(n.id) && (
+                // a text has no frame to take hold of, and while typing a drag only selects letters
+                <i className="bGrip" data-hit="node" data-node={n.id} title="Drag to move" aria-hidden="true">
+                  <Icon name="move" size={16} />
+                </i>
+              )}
               {tool === "select" && !readOnly && (
                 <>
                   {SIDES.map((s) => (

@@ -1033,12 +1033,6 @@ h1.noteTitle { overflow-wrap: anywhere; }
 /* move a task to another day (phone widths; the week table on a computer uses dragging) */
 .taskMove { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; color: var(--muted); cursor: pointer; }
 .taskMove:hover { background: var(--head); color: var(--accent); }
-.moveDialog { gap: 8px; text-align: left; }
-.moveDialog .dialogHead { display: flex; align-items: center; justify-content: space-between; }
-.moveWhat { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
-.moveDialog > .btn { min-height: 44px; }
-.moveOther { display: flex; gap: 8px; }
-.moveOther input { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 8px 12px; font-size: 16px; }
 
 /* board: blue guide lines, selecting many, plain text, pictures on their way */
 .boardCanvas { cursor: default; }
@@ -1065,3 +1059,35 @@ h1.noteTitle { overflow-wrap: anywhere; }
 .viewing .bNode, .viewing .boardHit { cursor: grab; }
 .boardName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .boardHead .iconBtn[aria-pressed="true"] { color: var(--accent); }
+
+/* the handle on a chosen text */
+.bGrip { position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-fg); transform: translate(-70%, -70%) scale(var(--inv)); cursor: move; z-index: 3; }
+.bNode.text:hover:not(.editing) { cursor: move; }
+
+/* move to another day: a sheet that rises from the bottom of a phone */
+.moveSheet { width: 100%; max-width: 380px; max-height: calc(100dvh - 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 16px 48px rgb(0 0 0 / .35); }
+.moveHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.moveHead h2 { font-size: 20px; }
+.moveHead p { margin: 4px 0 0; color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.moveQuick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.moveQuick button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; justify-content: center; padding: 6px 4px; border: 0; border-radius: 14px; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+.moveQuick b { font-size: 13px; white-space: nowrap; }
+.moveQuick small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.moveQuick button:disabled { opacity: .4; cursor: default; }
+.moveMonth { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px; }
+.moveMonth .iconBtn { display: grid; place-items: center; }
+.moveMonth .iconBtn:disabled { opacity: .25; cursor: default; }
+.moveGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; justify-items: center; }
+.moveGrid span { font-size: 11px; color: var(--muted); padding-bottom: 4px; }
+.moveGrid button { width: 40px; max-width: 100%; aspect-ratio: 1; border: 0; border-radius: 50%; background: none; cursor: pointer; font-size: 15px; }
+.moveGrid button:hover:not(:disabled) { background: var(--head); }
+.moveGrid button.today { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
+.moveGrid button.from { background: var(--head); text-decoration: underline; }
+.moveGrid button:disabled { opacity: .3; cursor: default; }
+@media (max-width: 760px) {
+  .sheetOverlay { place-items: end center; padding: 0; }
+  .moveSheet { max-width: 100%; border-radius: 24px 24px 0 0; border-bottom: 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); animation: sheetUp .18s ease-out; }
+}
+@keyframes sheetUp { from { transform: translateY(40px); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .moveSheet { animation: none; } }
+.boardCanvas .bNode.text .bDot { display: none !important; } /* a text shows only its words and the grip */

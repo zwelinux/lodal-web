@@ -15,6 +15,7 @@ export default function BoardsHome() {
   const [list, setList] = useState<BoardItem[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState("");
 
   useEffect(() => {
     if (!token.get()) {
@@ -51,13 +52,16 @@ export default function BoardsHome() {
     }
   }
 
+  const shown = list?.filter((b) => (b.title || "Untitled").toLowerCase().includes(q.trim().toLowerCase()));
+
   return (
     <div className="app narrow">
       <SimpleBar />
       <PlannerTabs on="boards" />
       <main className="projWrap">
         <h1 className="pageTitle">Boards</h1>
-        <div>
+        <div className="notesBar">
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your boards" aria-label="Search boards" maxLength={100} />
           <button className="btn primary ico" onClick={create} disabled={busy} aria-label="New board" title="New board"><Icon name="boardPlus" size={20} /></button>
         </div>
         {error && (
@@ -72,8 +76,9 @@ export default function BoardsHome() {
             <p>Make one for a flow chart, a plan, or a quick sketch.</p>
           </div>
         )}
+        {!!list?.length && shown?.length === 0 && <p className="empty">No board with that name.</p>}
         <div className="noteGrid">
-          {list?.map((b) => (
+          {shown?.map((b) => (
             <div key={b.id} className="boardCardWrap">
               <Link href={`/app/boards/${b.id}`} className="noteCard">
                 <b>{b.title || "Untitled"}</b>
