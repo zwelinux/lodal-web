@@ -196,7 +196,7 @@ export default function NoteView() {
     return (
       <div className="app narrow">
         <SimpleBar />
-        <main className="noteWrap">
+        <main className="noteWrap inApp">
           <p className="error">{error}</p>
           <Link href="/app/notes">← All notes</Link>
         </main>
@@ -226,7 +226,7 @@ export default function NoteView() {
   return (
     <div className="app narrow">
       <SimpleBar />
-      <main className="noteWrap">
+      <main className="noteWrap inApp">
         <div className="noteTop">
           <Link href="/app/notes" className="btn ico small" aria-label="All notes" title="All notes"><Icon name="back" /></Link>
           <div className="noteActions">

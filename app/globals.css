@@ -1091,3 +1091,6 @@ h1.noteTitle { overflow-wrap: anywhere; }
 @keyframes sheetUp { from { transform: translateY(40px); opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .moveSheet { animation: none; } }
 .boardCanvas .bNode.text .bDot { display: none !important; } /* a text shows only its words and the grip */
+
+/* a signed-in note lines up with the nav, like every other page (a public note stays centred for reading) */
+.noteWrap.inApp { max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
