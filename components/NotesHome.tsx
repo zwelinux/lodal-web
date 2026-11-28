@@ -52,8 +52,8 @@ export default function NotesHome() {
       router.push(`/app/notes/${n.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not make a note.");
-      setBusy(false);
     }
+    setBusy(false); // this page is kept when you leave it, so the button must be ready when you come back
   }
 
   const reload = () => api.notes(q.trim()).then((d) => setData(d)).catch(() => {});
@@ -124,7 +124,6 @@ export default function NotesHome() {
       <PlannerTabs on="notes" />
       <main className="projWrap">
         <h1 className="pageTitle">Notes</h1>
-        <p className="pageSub">Write things down once. Keep them, or send a link to a client.</p>
 
         <div className="notesBar">
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your notes" aria-label="Search notes" maxLength={100} />

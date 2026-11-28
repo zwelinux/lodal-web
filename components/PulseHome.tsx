@@ -179,7 +179,6 @@ export default function PulseHome() {
       <SimpleBar />
       <main className="projWrap pulsePage">
         <h1 className="pageTitle">Pulse</h1>
-        <p className="pageSub">You are not alone. Right now, people are planning and working in this city of Lodal.</p>
 
         {friends && (friends.incoming.length > 0 || friends.friends.length > 0) && (
           <section className="friendsTop" aria-label="Friends">

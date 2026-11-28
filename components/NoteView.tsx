@@ -36,7 +36,7 @@ export default function NoteView() {
   const [menu, setMenu] = useState(false);
   useDismiss(menu, useCallback(() => setMenu(false), []));
 
-  const titleBox = useRef<HTMLInputElement>(null);
+  const titleBox = useRef<HTMLTextAreaElement>(null);
   const body = useRef(""); // the newest text in the editor
   const titleNow = useRef("");
   const version = useRef(0);
@@ -131,6 +131,14 @@ export default function NoteView() {
     clearTimeout(timer.current);
     timer.current = setTimeout(flush, 900);
   }, [flush]);
+
+  // browsers without field-sizing (older iPhones) need the height set by hand
+  useEffect(() => {
+    const el = titleBox.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [title, note?.id]);
 
   // keep what was typed: save when the tab is hidden or closed, and when leaving the page
   useEffect(() => {
@@ -296,16 +304,18 @@ export default function NoteView() {
         )}
 
         {canEdit ? (
-          <input
+          <textarea
             ref={titleBox}
+            rows={1}
             className="noteTitle"
             value={title}
             maxLength={200}
             placeholder="Untitled"
             aria-label="Title"
             onChange={(e) => {
-              setTitle(e.target.value);
-              titleNow.current = e.target.value;
+              const v = e.target.value.replace(/\n/g, " ");
+              setTitle(v);
+              titleNow.current = v;
               touch();
             }}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), document.querySelector<HTMLElement>(".noteProse")?.focus())}

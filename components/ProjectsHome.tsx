@@ -16,7 +16,8 @@ export default function ProjectsHome() {
   const [hidden, setHidden] = useState<ProjectSummary[]>([]);
   const [showNote, setShowNote] = useState(true);
   const [msg, setMsg] = useState("");
-  const [name, setName] = useState("");
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -48,28 +49,28 @@ export default function ProjectsHome() {
     }
   }
 
-  async function create(e: React.FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return;
+  async function create() {
+    setBusy(true);
     try {
-      const p = await api.createProject(name.trim());
+      const p = await api.createProject("Untitled project"); // rename it with the pencil beside its name
       router.push(`/app/projects/${p.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create the project.");
     }
+    setBusy(false); // this page is kept when you leave it, so the button must be ready when you come back
   }
+  const shown = list?.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
     <div className="app narrow">
       <SimpleBar />
       <main className="projWrap">
         <h1 className="pageTitle">Projects</h1>
-        <p className="pageSub">Shared spaces where you and your friends work on the same tickets.</p>
 
-        <form className="newProject" onSubmit={create}>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New project, e.g. Video Content Creation" aria-label="Project name" maxLength={120} />
-          <button className="btn primary ico" aria-label="Create project" title="Create project"><Icon name="plus" size={20} /></button>
-        </form>
+        <div className="newProject">
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your projects" aria-label="Search projects" maxLength={120} />
+          <button className="btn primary ico" onClick={create} disabled={busy} aria-label="New project" title="New project"><Icon name="plus" size={20} /></button>
+        </div>
         {msg && (
           <div className="notice" role="status">
             {msg}
@@ -95,8 +96,9 @@ export default function ProjectsHome() {
             <p>Make one for something you do with friends, then invite them by email. Tickets you give to someone show up in their own planner.</p>
           </div>
         )}
+        {!!list?.length && shown?.length === 0 && <p className="empty">No project with that name.</p>}
         <div className="projGrid">
-          {list?.map((p) => (
+          {shown?.map((p) => (
             <div key={p.id} className="projCardWrap">
             <Link href={`/app/projects/${p.id}`} className="projCard">
               <b>{p.name}</b>

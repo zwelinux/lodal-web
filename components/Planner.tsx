@@ -21,6 +21,7 @@ import { AddSubjectButton, HiddenButton } from "./ToolbarIcons";
 import { countTasks, parseTasks, serializeTasks, TASK_MIME, type DragPayload } from "@/lib/tasks";
 import AutoTextarea from "./AutoTextarea";
 import TaskList from "./TaskList";
+import MoveDialog from "./MoveDialog";
 import OverdueCard from "./OverdueCard";
 import { completeTask, findOverdue, planRollover, type OverdueItem } from "@/lib/overdue";
 import Icon from "./Icon";
@@ -63,6 +64,8 @@ function PlannerInner() {
   const [hiddenSubjects, setHiddenSubjects] = useState<Subject[]>([]);
   const [hideDay, setHideDay] = useState<Record<string, number[]>>(() => (typeof window === "undefined" ? {} : loadHideDay()));
   const [cells, setCells] = useState<Cells>({});
+  const [moving, setMoving] = useState<OverdueItem | null>(null);
+  const loadedRange = useRef({ from: "", to: "" });
   const [assigned, setAssigned] = useState<AssignedTicket[]>([]);
   const [gcal, setGcal] = useState<CalendarEvent[]>([]);
   const [day, setDay] = useState(today());
@@ -125,6 +128,7 @@ function PlannerInner() {
     const to = addDays(ws, 14);
     try {
       const g = await api.grid(from, to);
+      loadedRange.current = { from, to };
       setUser(g.user);
       setSubjects(g.subjects);
       setHiddenSubjects(g.hidden_subjects ?? []);
@@ -226,6 +230,34 @@ function PlannerInner() {
     toTasks.push({ text: moved.text, done: false });
     setCell(p.sid, p.date, serializeTasks(fromTasks));
     setCell(toSid, toDate, serializeTasks(toTasks));
+  }
+
+  // The arrow beside a task or ticket: move it to the day picked.
+  async function moveTo(it: OverdueItem, date: string) {
+    setMoving(null);
+    if (it.kind === "ticket") {
+      setAssigned((l) => l.map((a) => (a.id === it.id ? { ...a, date } : a)));
+      api.updateTicket(it.id, { date }).catch(() => load());
+    } else {
+      let target = cells[key(it.sid, date)] ?? "";
+      // a day that is not loaded must be read first, or moving there would overwrite what it says
+      if (!pending.current.has(key(it.sid, date)) && (date < loadedRange.current.from || date > loadedRange.current.to)) {
+        try {
+          const g = await api.grid(date, date);
+          target = g.entries.find((e) => e.subject === it.sid)?.text ?? "";
+        } catch (e) {
+          if (!bail(e)) setSync("offline");
+          return;
+        }
+      }
+      const from = parseTasks(cells[key(it.sid, it.date)] ?? "");
+      const i = from[it.i] && from[it.i].text === it.text && !from[it.i].done ? it.i : from.findIndex((t) => t.text === it.text && !t.done);
+      if (i < 0) return;
+      from.splice(i, 1);
+      setCell(it.sid, it.date, serializeTasks(from));
+      setCell(it.sid, date, serializeTasks([...parseTasks(target), { text: it.text, done: false }]));
+    }
+    setNotice(`Moved to ${longDay(date)}.`);
   }
 
   // Don't lose the last few letters if someone closes the tab right after typing.
@@ -468,6 +500,7 @@ function PlannerInner() {
 
       {phone ? (
         <DayView
+          onMove={setMoving}
           hiddenSubjects={hiddenSubjects}
           restoreSubject={restoreSubject}
           purgeSubject={purgeSubject}
@@ -514,7 +547,7 @@ function PlannerInner() {
           removeSubject={removeSubject}
         />
       )}
-
+      {moving && <MoveDialog item={moving} onPick={moveTo} onClose={() => setMoving(null)} />}
     </div>
   );
 }
@@ -692,7 +725,7 @@ function PeopleIcon() {
   );
 }
 
-function ProjectTickets({ tickets, toggle }: { tickets: AssignedTicket[]; toggle: (id: number) => void }) {
+function ProjectTickets({ tickets, toggle, onMove }: { tickets: AssignedTicket[]; toggle: (id: number) => void; onMove?: (a: AssignedTicket) => void }) {
   return (
     <div className="tasks projTasks">
       {tickets.map((a) => (
@@ -714,6 +747,11 @@ function ProjectTickets({ tickets, toggle }: { tickets: AssignedTicket[]; toggle
             </span>
           </button>
           <span className="pTitle">{a.title}</span>
+          {onMove && !a.done && (
+            <button type="button" className="taskMove" onClick={() => onMove(a)} aria-label={`Move "${a.title}" to another day`} title="Move to another day">
+              <Icon name="right" size={16} />
+            </button>
+          )}
         </div>
       ))}
     </div>
@@ -887,7 +925,8 @@ function DayView({
   addSubject,
   renameSubject,
   removeSubject,
-}: SubjectActions & { day: string; setDay: (d: string) => void; manage: boolean; setManage: (b: boolean) => void }) {
+  onMove,
+}: SubjectActions & { day: string; setDay: (d: string) => void; manage: boolean; setManage: (b: boolean) => void; onMove: (item: OverdueItem) => void }) {
   const t = today();
   const days = weekDays(day);
   return (
@@ -908,7 +947,7 @@ function DayView({
       {subjects.map((s) => (
         <section key={s.id} className="card">
           <h3>{s.name}</h3>
-          <TaskList value={cells[key(s.id, day)] ?? ""} onChange={(v) => setCell(s.id, day, v)} label={`${s.name}, ${longDay(day)}`} readOnly={day < t} />
+          <TaskList value={cells[key(s.id, day)] ?? ""} onChange={(v) => setCell(s.id, day, v)} label={`${s.name}, ${longDay(day)}`} readOnly={day < t} onMove={(i, text) => onMove({ kind: "task", sid: s.id, date: day, i, text })} />
         </section>
       ))}
       {projectRows(assigned, [day]).map(([pid, pname]) => (
@@ -919,7 +958,7 @@ function DayView({
               {pname}
             </Link>
           </h3>
-          <ProjectTickets tickets={assigned.filter((a) => a.project === pid && a.date === day)} toggle={toggleTicket} />
+          <ProjectTickets tickets={assigned.filter((a) => a.project === pid && a.date === day)} toggle={toggleTicket} onMove={(a) => onMove({ kind: "ticket", id: a.id, project: a.project_name, date: a.date, text: a.title })} />
         </section>
       ))}
       {gcal.some((e) => e.date === day) && (

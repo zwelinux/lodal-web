@@ -1,6 +1,8 @@
 /** One quiet line icon set for the buttons. Menus keep words; controls use these (with a label for screen readers and on hover). */
 const PATHS = {
   plus: "M12 5v14M5 12h14",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  share: "M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7",
   minus: "M5 12h14",
   x: "M6 6l12 12M18 6L6 18",
   check: "M4 12.5l5 5L20 6.5",

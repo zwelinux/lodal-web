@@ -24,6 +24,7 @@ export default function InvitePage() {
     try {
       const r = await api.acceptInvite(inviteToken);
       router.replace(`/app/projects/${r.project}`);
+      setBusy(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not accept.");
       setBusy(false);

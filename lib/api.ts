@@ -47,7 +47,8 @@ export type PublicReport = {
   tickets: { id: number; title: string; date: string; subject: number | null; done: boolean }[];
 };
 export type BoardItem = { id: number; title: string; updated_at: string; items: number; in_drive?: boolean };
-export type BoardDetail = BoardItem & { version: number; data: BoardData };
+export type BoardDetail = BoardItem & { version: number; data: BoardData; public_url?: string };
+export type PublicBoard = { title: string; data: BoardData; updated_at: string };
 export type NoteListItem = { id: number; title: string; snippet: string; updated_at: string; mine: boolean; folder: number | null; can_edit: boolean; owner: string; shared: boolean };
 export type NoteFolder = { id: number; name: string; count: number };
 export type NotesList = { mine: NoteListItem[]; shared: NoteListItem[]; folders: NoteFolder[] };
@@ -120,6 +121,27 @@ const withFile = (file: File, text: string) => {
   if (text) f.append("text", text);
   return f;
 };
+
+/** A file upload that can say how far it is (fetch cannot). */
+function uploadWithProgress<T>(path: string, form: FormData, onProgress: (fraction: number) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", API + path);
+    const t = token.get();
+    if (t) x.setRequestHeader("Authorization", `Token ${t}`);
+    x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onerror = () => reject(new ApiError(0, "Can't reach the Lodal server. Check your internet and try again."));
+    x.onload = () => {
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(x.responseText);
+      } catch {}
+      if (x.status >= 200 && x.status < 300) resolve(data as T);
+      else reject(new ApiError(x.status, typeof data.error === "string" ? data.error : `Could not upload (error ${x.status}).`, data));
+    };
+    x.send(form);
+  });
+}
 
 /** The address of a picture on a board. */
 export const boardImageUrl = (tokenValue: string) => `${API}/board-images/${encodeURIComponent(tokenValue)}`;
@@ -234,7 +256,7 @@ export const api = {
   board: (id: number) => call<BoardDetail>(`/boards/${id}`),
   createBoard: () => call<BoardDetail>("/boards", { method: "POST", body: body({}) }),
   saveBoard: (id: number, p: { title?: string; data?: BoardData; base_version?: number }, keepalive = false) => call<BoardDetail>(`/boards/${id}`, { method: "PATCH", body: body(p), keepalive }),
-  uploadBoardImage: (id: number, file: File) => call<{ token: string; width: number; height: number }>(`/boards/${id}/images`, { method: "POST", body: withFile(file, "") }),
+  uploadBoardImage: (id: number, file: File, onProgress: (fraction: number) => void) => uploadWithProgress<{ token: string; width: number; height: number }>(`/boards/${id}/images`, withFile(file, ""), onProgress),
   deleteBoard: (id: number) => call<void>(`/boards/${id}`, { method: "DELETE" }),
   noteFolders: () => call<NoteFolder[]>("/note-folders"),
   createFolder: (name: string) => call<NoteFolder>("/note-folders", { method: "POST", body: body({ name }) }),
@@ -263,6 +285,8 @@ export const api = {
   updateNoteShare: (id: number, shareId: number, can_edit: boolean) => call<NoteShare>(`/notes/${id}/shares/${shareId}`, { method: "PATCH", body: body({ can_edit }) }),
   removeNoteShare: (id: number, shareId: number) => call<void>(`/notes/${id}/shares/${shareId}`, { method: "DELETE" }),
   leaveNote: (id: number) => call<void>(`/notes/${id}/leave`, { method: "POST" }),
+  publicBoard: (token: string) => call<PublicBoard>(`/public/boards/${token}`),
+  setBoardPublic: (id: number, on: boolean) => call<BoardDetail>(`/boards/${id}`, { method: "PATCH", body: body({ public: on }) }),
   publicNote: (token: string) => call<PublicNote>(`/public/notes/${token}`),
   invitePreview: (token: string) => call<InvitePreview>(`/invites/${token}`),
   acceptInvite: (token: string) => call<{ project: number }>(`/invites/${token}/accept`, { method: "POST" }),

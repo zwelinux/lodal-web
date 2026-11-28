@@ -3,9 +3,10 @@ import { api } from "@/lib/api";
 import { useRef, useState } from "react";
 import { parseTasks, serializeTasks, TASK_MIME, type DragPayload, type Task } from "@/lib/tasks";
 import AutoTextarea from "./AutoTextarea";
+import Icon from "./Icon";
 
 /** One task per line. Tap the circle to mark a task done. Press Enter for the next task. */
-export default function TaskList({ value, onChange, label, readOnly = false, drag }: { value: string; onChange: (v: string) => void; label: string; readOnly?: boolean; drag?: { sid: number; date: string } }) {
+export default function TaskList({ value, onChange, label, readOnly = false, drag, onMove }: { value: string; onChange: (v: string) => void; label: string; readOnly?: boolean; drag?: { sid: number; date: string }; onMove?: (i: number, text: string) => void }) {
   const tasks = parseTasks(value);
   const root = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
@@ -93,6 +94,11 @@ export default function TaskList({ value, onChange, label, readOnly = false, dra
             }}
             onBlur={() => !readOnly && !t.text.trim() && remove(i)}
           />
+          {onMove && !t.done && t.text.trim() && (
+            <button type="button" className="taskMove" onClick={() => onMove(i, t.text)} aria-label={`Move "${t.text}" to another day`} title="Move to another day">
+              <Icon name="right" size={16} />
+            </button>
+          )}
         </div>
       ))}
       {!readOnly && <div className="task newTask">

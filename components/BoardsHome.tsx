@@ -38,8 +38,8 @@ export default function BoardsHome() {
       router.push(`/app/boards/${(await api.createBoard()).id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not make a board.");
-      setBusy(false);
     }
+    setBusy(false); // this page is kept when you leave it, so the button must be ready when you come back
   }
   async function remove(b: BoardItem) {
     if (!(await ask(`Delete "${b.title || "Untitled"}"?\n\nThe whole drawing is erased. This cannot be undone.`))) return;
@@ -57,7 +57,6 @@ export default function BoardsHome() {
       <PlannerTabs on="boards" />
       <main className="projWrap">
         <h1 className="pageTitle">Boards</h1>
-        <p className="pageSub">Draw charts and ideas. Drag from a dot and the arrow sticks to the nearest shape.</p>
         <div>
           <button className="btn primary ico" onClick={create} disabled={busy} aria-label="New board" title="New board"><Icon name="boardPlus" size={20} /></button>
         </div>

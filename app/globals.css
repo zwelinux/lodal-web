@@ -967,20 +967,20 @@ a.gcalItem:hover { text-decoration: underline; }
 .boardZoom { position: absolute; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); display: grid; gap: 6px; }
 .boardZoom button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 20px; cursor: pointer; }
 .boardPick { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 6px; padding: 6px; max-width: calc(100% - 76px); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px rgb(0 0 0 / .14); overflow-x: auto; }
-.swatch { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel); cursor: pointer; }
-.swatch.yellow { background: #ffe58a; }
-.swatch.green { background: #bdeacb; }
-.swatch.blue { background: #c3defb; }
-.swatch.pink { background: #f9cadd; }
-.swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.boardTools { display: flex; flex-wrap: nowrap; flex-shrink: 0; gap: 2px; justify-content: safe center; overflow-x: auto; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
-.boardTools button { flex: none; min-width: 62px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 10px; background: none; cursor: pointer; padding: 0 6px; }
-.boardTools button b { font-size: 20px; line-height: 1; font-weight: 500; }
-.boardTools button small { font-size: 10px; color: var(--muted); white-space: nowrap; }
-.boardTools button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.canvasSwatch { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel); cursor: pointer; }
+.canvasSwatch.yellow { background: #ffe58a; }
+.canvasSwatch.green { background: #bdeacb; }
+.canvasSwatch.blue { background: #c3defb; }
+.canvasSwatch.pink { background: #f9cadd; }
+.canvasSwatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.canvasTools { display: flex; flex-wrap: nowrap; flex-shrink: 0; gap: 2px; justify-content: safe center; overflow-x: auto; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
+.canvasTools button { flex: none; min-width: 62px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 10px; background: none; cursor: pointer; padding: 0 6px; }
+.canvasTools button b { font-size: 20px; line-height: 1; font-weight: 500; }
+.canvasTools button small { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.canvasTools button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
 @media (max-width: 760px) {
   .boardHead .backLink span { display: none; }
-  .boardTools button { min-width: 54px; }
+  .canvasTools button { min-width: 54px; }
 }
 .bNode.image { padding: 0; border: 0; background: var(--head); border-radius: 6px; }
 .bNode.image img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; pointer-events: none; }
@@ -1008,7 +1008,60 @@ a.gcalItem:hover { text-decoration: underline; }
 .manageBtn.btn { align-self: center; }
 .x svg, .iconBtn svg, .chatDel svg, .gcalX svg, .boardDelete svg { vertical-align: middle; }
 .folderChip.add { display: inline-flex; align-items: center; justify-content: center; }
-.boardTools button { min-width: 48px; height: 48px; }
+.canvasTools button { min-width: 48px; height: 48px; }
 .boardZoom button { display: grid; place-items: center; }
 .boardHead .boardBack { display: grid; place-items: center; }
 .checkBtn svg { vertical-align: middle; }
+
+/* phones: these popups sit in the middle of the screen, so they can never hang over the edge */
+@media (max-width: 760px) {
+  .notifPanel { position: fixed; left: 12px; right: 12px; width: auto; top: calc(66px + env(safe-area-inset-top)); max-height: calc(100dvh - 170px); }
+  .notifItem, .notifItem * { min-width: 0; overflow-wrap: anywhere; }
+  .calendar { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .4); }
+}
+
+/* a project's tickets on a phone: the card is the frame, the cell inside has none */
+.dayWrap .card .gCell { border: 0; border-radius: 0; background: transparent; box-shadow: none; min-height: 72px; }
+/* long note titles wrap instead of running off the screen */
+textarea.noteTitle { resize: none; overflow: hidden; field-sizing: content; overflow-wrap: anywhere; }
+h1.noteTitle { overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .canvasTools { gap: 0; padding-left: 2px; padding-right: 2px; }
+  .canvasTools button { flex: 1 1 0; min-width: 0; padding: 0; }
+}
+
+/* move a task to another day (phone widths; the week table on a computer uses dragging) */
+.taskMove { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; color: var(--muted); cursor: pointer; }
+.taskMove:hover { background: var(--head); color: var(--accent); }
+.moveDialog { gap: 8px; text-align: left; }
+.moveDialog .dialogHead { display: flex; align-items: center; justify-content: space-between; }
+.moveWhat { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.moveDialog > .btn { min-height: 44px; }
+.moveOther { display: flex; gap: 8px; }
+.moveOther input { flex: 1; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 8px 12px; font-size: 16px; }
+
+/* board: blue guide lines, selecting many, plain text, pictures on their way */
+.boardCanvas { cursor: default; }
+.boardGuide { stroke: #2f80ed; stroke-width: 1; stroke-dasharray: none; vector-effect: non-scaling-stroke; }
+.boardMarquee { fill: rgb(47 128 237 / .12); stroke: #2f80ed; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.bNode.multi { outline: 2px solid #2f80ed; outline-offset: 2px; }
+.bNode.text { align-items: flex-start; justify-content: flex-start; text-align: left; cursor: text; }
+.bNode.text textarea { text-align: left; }
+.bNode.text > span:empty::after, .bNode.text textarea::placeholder { color: var(--muted); }
+.bNode.text.on, .bNode.text.editing { outline: 0; }
+.bNode.text .bDot, .bNode.text .bResize { display: none; }
+.bNode.text.on:not(.editing) .bResize { display: block; }
+.boardCount { flex: none; min-width: 28px; text-align: center; font-size: 13px; font-weight: 700; color: var(--accent); }
+.bUpload { position: absolute; display: grid; place-content: center; justify-items: center; gap: 8px; overflow: hidden; border-radius: 8px; background: var(--head); color: #fff; font-size: 12px; }
+.bUpload img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(.45); }
+.bUpload .spinner, .bUpload span { position: relative; }
+.bUpload .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgb(255 255 255 / .35); border-top-color: #fff; animation: boardSpin .8s linear infinite; }
+.bUpload b { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); transition: width .2s; }
+@keyframes boardSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bUpload .spinner { animation: none; } }
+
+/* a shared board: look only */
+.boardCanvas.viewing { cursor: grab; }
+.viewing .bNode, .viewing .boardHit { cursor: grab; }
+.boardName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.boardHead .iconBtn[aria-pressed="true"] { color: var(--accent); }

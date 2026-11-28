@@ -65,6 +65,7 @@ export default function AuthForm() {
         const r = await api.googleLogin(credential);
         token.set(r.token);
         router.replace(next);
+        setBusy(false); // the page is kept: it must be usable if they come back after signing out
       } catch (e) {
         setBusy(false);
         fail(e instanceof Error ? e.message : "Something went wrong.");
