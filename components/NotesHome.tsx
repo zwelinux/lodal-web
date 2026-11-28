@@ -7,6 +7,9 @@ import { ask, askText } from "./DialogHost";
 import { ago } from "@/lib/ago";
 import PlannerTabs from "./PlannerTabs";
 import SimpleBar from "./SimpleBar";
+import Icon from "./Icon";
+
+const NOTE_MIME = "application/x-lodal-note";
 
 /** All your notes, and the ones other people shared with you. */
 export default function NotesHome() {
@@ -58,6 +61,29 @@ export default function NotesHome() {
   const current = typeof folder === "number" ? folders.find((f) => f.id === folder) : undefined;
   const mine = data ? data.mine.filter((n) => (folder === null ? true : folder === "none" ? n.folder === null : n.folder === folder)) : [];
 
+  // drag a note onto a folder to put it there
+  const [over, setOver] = useState<number | "none" | null>(null);
+  const drop = (target: number | null) => ({
+    onDragOver: (e: React.DragEvent) => {
+      if (!e.dataTransfer.types.includes(NOTE_MIME)) return;
+      e.preventDefault();
+      setOver(target ?? "none");
+    },
+    onDragLeave: () => setOver(null),
+    onDrop: async (e: React.DragEvent) => {
+      e.preventDefault();
+      setOver(null);
+      const id = Number(e.dataTransfer.getData(NOTE_MIME));
+      if (!id) return;
+      try {
+        await api.moveNote(id, target);
+        await reload();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not move the note.");
+      }
+    },
+  });
+
   async function addFolder() {
     const name = await askText("New folder", { hint: "For example Clients" });
     if (!name) return;
@@ -102,39 +128,32 @@ export default function NotesHome() {
 
         <div className="notesBar">
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your notes" aria-label="Search notes" maxLength={100} />
-          <button className="btn primary" onClick={create} disabled={busy}>
-            New note
-          </button>
+          <button className="btn primary ico" onClick={create} disabled={busy} aria-label="New note" title="New note"><Icon name="notePlus" size={20} /></button>
         </div>
 
         {data && (folders.length > 0 || data.mine.length > 0) && (
           <div className="folderBar" role="tablist" aria-label="Folders">
+            <button className="folderChip add" onClick={addFolder} aria-label="New folder" title="New folder">
+              <Icon name="folderPlus" size={20} /></button>
             <button role="tab" aria-selected={folder === null} className={`folderChip ${folder === null ? "on" : ""}`} onClick={() => setFolder(null)}>
               All
             </button>
-            {folders.map((f) => (
-              <button key={f.id} role="tab" aria-selected={folder === f.id} className={`folderChip ${folder === f.id ? "on" : ""}`} onClick={() => setFolder(f.id)}>
-                {f.name} <small>{f.count}</small>
-              </button>
-            ))}
             {folders.length > 0 && (
-              <button role="tab" aria-selected={folder === "none"} className={`folderChip ${folder === "none" ? "on" : ""}`} onClick={() => setFolder("none")}>
+              <button role="tab" aria-selected={folder === "none"} className={`folderChip ${folder === "none" ? "on" : ""} ${over === "none" ? "over" : ""}`} onClick={() => setFolder("none")} {...drop(null)}>
                 No folder
               </button>
             )}
-            <button className="folderChip add" onClick={addFolder} aria-label="New folder" title="New folder">
-              + Folder
-            </button>
+            {folders.map((f) => (
+              <button key={f.id} role="tab" aria-selected={folder === f.id} className={`folderChip ${folder === f.id ? "on" : ""} ${over === f.id ? "over" : ""}`} onClick={() => setFolder(f.id)} {...drop(f.id)}>
+                {f.name} <small>{f.count}</small>
+              </button>
+            ))}
           </div>
         )}
         {current && (
           <div className="folderTools">
-            <button className="linkBtn" onClick={renameFolder}>
-              Rename
-            </button>
-            <button className="linkBtn dangerLink" onClick={removeFolder}>
-              Delete folder
-            </button>
+            <button className="btn ico small" onClick={renameFolder} aria-label="Rename folder" title="Rename folder"><Icon name="edit" size={16} /></button>
+            <button className="btn ico small dangerLink" onClick={removeFolder} aria-label="Delete folder" title="Delete folder"><Icon name="trash" size={16} /></button>
           </div>
         )}
 
@@ -165,7 +184,7 @@ function NoteGroup({ title, items }: { title: string; items: NoteListItem[] }) {
       {title && <h2 className="noteGroupTitle">{title}</h2>}
       <div className="noteGrid">
         {items.map((n) => (
-          <Link key={n.id} href={`/app/notes/${n.id}`} className="noteCard">
+          <Link key={n.id} href={`/app/notes/${n.id}`} className="noteCard" draggable={n.mine} onDragStart={(e) => n.mine && e.dataTransfer.setData(NOTE_MIME, String(n.id))}>
             <b>{n.title || "Untitled"}</b>
             <span className="noteSnip">{n.snippet || "Empty note"}</span>
             <small>

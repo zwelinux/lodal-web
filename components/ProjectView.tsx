@@ -14,6 +14,7 @@ import ProjectChat from "./ProjectChat";
 import SimpleBar from "./SimpleBar";
 import ViewToggle from "./ViewToggle";
 import { AddSubjectButton, HiddenButton } from "./ToolbarIcons";
+import Icon from "./Icon";
 
 const hue = (id: number) => `hsl(${(id * 67 + 140) % 360} 50% 52%)`;
 
@@ -83,7 +84,7 @@ export default function ProjectView() {
         <SimpleBar />
         <main className="projWrap">
           <p className="error">{error}</p>
-          <Link href="/app/projects">← All projects</Link>
+          <Link href="/app/projects" className="btn ico small" aria-label="All projects" title="All projects"><Icon name="back" /></Link>
         </main>
       </div>
     );
@@ -236,9 +237,7 @@ export default function ProjectView() {
           {info && (
             <div className="notice" role="status">
               {info}
-              <button className="iconBtn" aria-label="Dismiss" onClick={() => setInfo("")}>
-                ×
-              </button>
+              <button className="iconBtn" aria-label="Dismiss" title="Dismiss" onClick={() => setInfo("")}><Icon name="x" /></button>
             </div>
           )}
           {notice && (
@@ -484,9 +483,7 @@ function People({ publicUrl, members, invites, isOwner, ownerId, projectId, me, 
               </p>
               <div className="linkRow">
                 <code>{fresh.link}</code>
-                <button className="btn" onClick={() => copy(fresh.link)}>
-                  {copied === fresh.link ? "Copied" : "Copy link"}
-                </button>
+                <button className="btn ico" onClick={() => copy(fresh.link)} aria-label={copied === fresh.link ? "Copied" : "Copy link"} title={copied === fresh.link ? "Copied" : "Copy link"}><Icon name={copied === fresh.link ? "check" : "link"} /></button>
               </div>
             </div>
           )}
@@ -498,7 +495,7 @@ function People({ publicUrl, members, invites, isOwner, ownerId, projectId, me, 
                   <span>{i.label}{i.role === "owner" && <small> owner</small>}</span>
                   {!i.friend && (
                   <button
-                    className="linkBtn"
+                    className="btn ico small" aria-label="Resend email" title="Resend email"
                     onClick={async () => {
                       setErr("");
                       try {
@@ -507,25 +504,19 @@ function People({ publicUrl, members, invites, isOwner, ownerId, projectId, me, 
                         setErr(x instanceof Error ? x.message : "Could not resend.");
                       }
                     }}
-                  >
-                    Resend email
-                  </button>
+                  ><Icon name="mail" size={16} /></button>
                   )}
                   {!i.friend && (
-                    <button className="linkBtn" onClick={() => copy(i.link)}>
-                      {copied === i.link ? "Copied" : "Copy link"}
-                    </button>
+                    <button className="btn ico small" onClick={() => copy(i.link)} aria-label={copied === i.link ? "Copied" : "Copy link"} title={copied === i.link ? "Copied" : "Copy link"}><Icon name={copied === i.link ? "check" : "link"} size={16} /></button>
                   )}
                   <button
-                    className="linkBtn"
+                    className="btn ico small" aria-label="Cancel invitation" title="Cancel invitation"
                     onClick={async () => {
                       await api.revokeInvite(projectId, i.id);
                       if (fresh?.id === i.id) setFresh(null);
                       onChange();
                     }}
-                  >
-                    Cancel
-                  </button>
+                  ><Icon name="x" size={16} /></button>
                 </div>
               ))}
             </div>
@@ -594,9 +585,7 @@ function ShareReport({ projectId, url, onChange }: { projectId: number; url: str
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
-          <button className="linkBtn" disabled={busy} onClick={() => set(false)}>
-            Stop sharing
-          </button>
+          <button className="btn ico small" disabled={busy} onClick={() => set(false)} aria-label="Stop sharing" title="Stop sharing"><Icon name="unlink" size={16} /></button>
         </>
       ) : (
         <>

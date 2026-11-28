@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, type NoteProofItem } from "@/lib/api";
+import Icon from "./Icon";
 
 const when = (iso: string) => new Date(iso).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
@@ -54,9 +55,7 @@ export default function NoteProof({ noteId, onClose }: { noteId: number; onClose
       <div className="dialog wide historyBox" role="dialog" aria-modal="true" aria-labelledby="proofTitle" onClick={(e) => e.stopPropagation()}>
         <div className="dialogHead">
           <h2 id="proofTitle">Proof this is yours</h2>
-          <button className="iconBtn" aria-label="Close" onClick={onClose}>
-            ×
-          </button>
+          <button className="iconBtn" aria-label="Close" title="Close" onClick={onClose}><Icon name="x" /></button>
         </div>
         <p className="fine">
           Make a dated proof of this note as it is right now. It shows that this exact text existed on this date, written by your Google account. Only a fingerprint is sent out, never your text. It is anchored in Bitcoin, so nobody can change the date later, not even us.

@@ -982,3 +982,33 @@ a.gcalItem:hover { text-decoration: underline; }
   .boardHead .backLink span { display: none; }
   .boardTools button { min-width: 54px; }
 }
+.bNode.image { padding: 0; border: 0; background: var(--head); border-radius: 6px; }
+.bNode.image img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; pointer-events: none; }
+
+/* a note: one menu on top, the folder as a tag under the title */
+.noteActions .iconBtn { height: 36px; }
+.folderWrap { align-self: flex-start; }
+.folderTag { display: inline-flex; align-items: center; gap: 6px; border: 1px dashed var(--line); background: none; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.folderTag.in { border-style: solid; background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+.folderTag:hover { border-color: var(--accent); }
+.menu.folderMenu { left: 0; right: auto; top: calc(100% + 6px); min-width: 230px; }
+.folderList { display: flex; flex-direction: column; max-height: 240px; overflow-y: auto; }
+.folderMenu .folderList button[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+.folderList button[aria-pressed="true"]::after { content: "✓"; float: right; }
+.folderMenu form { display: flex; gap: 6px; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; }
+.folderMenu form input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 8px 10px; font-size: 16px; }
+.menu.folderMenu form button { padding: 8px 12px; color: var(--accent); font-weight: 600; }
+.menu.folderMenu form button:disabled { opacity: .4; }
+.folderChip.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* icon buttons: square, easy to tap, the name shows on hover */
+.btn.ico { gap: 6px; min-width: 40px; min-height: 40px; padding: 8px 10px; }
+.btn.ico.small { min-width: 34px; min-height: 34px; padding: 6px 8px; }
+.btn.ico small { font-size: 12px; }
+.manageBtn.btn { align-self: center; }
+.x svg, .iconBtn svg, .chatDel svg, .gcalX svg, .boardDelete svg { vertical-align: middle; }
+.folderChip.add { display: inline-flex; align-items: center; justify-content: center; }
+.boardTools button { min-width: 48px; height: 48px; }
+.boardZoom button { display: grid; place-items: center; }
+.boardHead .boardBack { display: grid; place-items: center; }
+.checkBtn svg { vertical-align: middle; }

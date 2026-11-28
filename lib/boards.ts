@@ -1,7 +1,7 @@
 /** The shapes on a board, and the geometry that makes arrows stick to them. */
 export type Side = "t" | "r" | "b" | "l";
-export type NodeKind = "box" | "round" | "diamond" | "circle" | "sticky" | "text";
-export type BoardNode = { id: string; kind: NodeKind; x: number; y: number; w: number; h: number; text: string; color?: string };
+export type NodeKind = "box" | "round" | "diamond" | "circle" | "sticky" | "text" | "image";
+export type BoardNode = { id: string; kind: NodeKind; x: number; y: number; w: number; h: number; text: string; color?: string; src?: string };
 export type BoardEdge = { id: string; from: string; fromSide: Side; to: string; toSide: Side };
 export type BoardStroke = { id: string; pts: number[] };
 export type BoardData = { nodes: BoardNode[]; edges: BoardEdge[]; strokes: BoardStroke[] };
@@ -18,6 +18,7 @@ export const SIZES: Record<NodeKind, { w: number; h: number }> = {
   circle: { w: 110, h: 110 },
   sticky: { w: 150, h: 150 },
   text: { w: 160, h: 44 },
+  image: { w: 240, h: 180 },
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);

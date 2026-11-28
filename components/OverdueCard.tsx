@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { dayNum, monthShort, weekdayShort } from "@/lib/dates";
 import type { OverdueItem } from "@/lib/overdue";
+import Icon from "./Icon";
 
 const SHOW = 5;
 
@@ -28,9 +29,7 @@ export default function OverdueCard({
         <b>Overdue</b>
         <span className="overdueCount">{items.length}</span>
         <span className="grow" />
-        <button className="btn" onClick={onMoveAll}>
-          Move all to today
-        </button>
+        <button className="btn ico" onClick={onMoveAll} aria-label="Move all to today" title="Move all to today"><Icon name="toToday" /><small>All</small></button>
       </div>
       <ul>
         {shown.map((it) => {
@@ -47,9 +46,7 @@ export default function OverdueCard({
                   {where} · from {weekdayShort(it.date)} {dayNum(it.date)} {monthShort(it.date)}
                 </small>
               </span>
-              <button className="btn overdueMove" onClick={() => onMove(it)} title="Move this task to today">
-                Move to today
-              </button>
+              <button className="btn ico overdueMove" onClick={() => onMove(it)} title="Move this task to today" aria-label="Move to today"><Icon name="toToday" /></button>
             </li>
           );
         })}

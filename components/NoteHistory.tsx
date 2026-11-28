@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, type NoteDetail, type NoteVersionItem } from "@/lib/api";
 import { ago } from "@/lib/ago";
 import { ask } from "./DialogHost";
+import Icon from "./Icon";
 
 /** Earlier versions of a note. Look at one, and bring it back if you want it. */
 export default function NoteHistory({ noteId, onClose, onRestored }: { noteId: number; onClose: () => void; onRestored: (n: NoteDetail) => void }) {
@@ -54,9 +55,7 @@ export default function NoteHistory({ noteId, onClose, onRestored }: { noteId: n
       <div className="dialog wide historyBox" role="dialog" aria-modal="true" aria-labelledby="histTitle" onClick={(e) => e.stopPropagation()}>
         <div className="dialogHead">
           <h2 id="histTitle">{picked ? "Earlier version" : "History"}</h2>
-          <button className="iconBtn" aria-label="Close" onClick={onClose}>
-            ×
-          </button>
+          <button className="iconBtn" aria-label="Close" title="Close" onClick={onClose}><Icon name="x" /></button>
         </div>
         {err && (
           <p className="error" role="alert">
@@ -95,9 +94,7 @@ export default function NoteHistory({ noteId, onClose, onRestored }: { noteId: n
               <pre>{picked.body || "(empty)"}</pre>
             </div>
             <div className="historyActions">
-              <button className="btn" onClick={() => setPicked(null)}>
-                Back
-              </button>
+              <button className="btn ico" onClick={() => setPicked(null)} aria-label="Back" title="Back"><Icon name="back" /></button>
               <button className="btn primary" onClick={restore} disabled={busy}>
                 Bring back this version
               </button>

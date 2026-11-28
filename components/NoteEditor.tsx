@@ -8,6 +8,7 @@ import { Markdown } from "@tiptap/markdown";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
+import Icon from "./Icon";
 
 type Props = {
   value: string; // Markdown
@@ -150,7 +151,7 @@ function Toolbar({ editor, onPick, busy }: { editor: Editor; onPick?: (files: Fi
       <i className="tbSep" aria-hidden="true" />
       {b("Bold", "B", on.bold, () => c().toggleBold().run(), "tbBold")}
       {b("Italic", "I", on.italic, () => c().toggleItalic().run(), "tbItalic")}
-      {b("Link", "🔗", on.link, link)}
+      {b("Link", <Icon name="link" size={16} />, on.link, link)}
       <i className="tbSep" aria-hidden="true" />
       {b("Bullet list", "•", on.bullet, () => c().toggleBulletList().run())}
       {b("Numbered list", "1.", on.ordered, () => c().toggleOrderedList().run())}
@@ -160,9 +161,7 @@ function Toolbar({ editor, onPick, busy }: { editor: Editor; onPick?: (files: Fi
       {onPick && (
         <>
           <i className="tbSep" aria-hidden="true" />
-          <button type="button" className="tbBtn" aria-label="Add a picture or file" title="Add a picture or file" onMouseDown={(e) => e.preventDefault()} onClick={() => fileInput.current?.click()}>
-            📎
-          </button>
+          <button type="button" className="tbBtn" aria-label="Add a picture or file" title="Add a picture or file" onMouseDown={(e) => e.preventDefault()} onClick={() => fileInput.current?.click()}><Icon name="clip" size={16} /></button>
           <input
             ref={fileInput}
             type="file"

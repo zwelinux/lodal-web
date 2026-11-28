@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api, chatFileUrl, type ChatFile, type NoteListItem } from "@/lib/api";
+import Icon from "./Icon";
 
 const kb = (n: number) => (n >= 1024 * 1024 ? `${(n / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
@@ -110,9 +111,7 @@ export function SaveToNote({ text, who, onClose, onDone }: { text: string; who: 
       <div className="dialog wide saveNote" role="dialog" aria-modal="true" aria-label="Save to a note" onClick={(e) => e.stopPropagation()}>
         <div className="dialogHead">
           <h2>Save to a note</h2>
-          <button className="x show" aria-label="Close" onClick={onClose}>
-            ×
-          </button>
+          <button className="x show" aria-label="Close" title="Close" onClick={onClose}><Icon name="x" /></button>
         </div>
         <blockquote className="saveQuote">{text.length > 160 ? text.slice(0, 160) + "…" : text}</blockquote>
         <input className="saveSearch" value={q} placeholder="Search your notes" aria-label="Search your notes" onChange={(e) => setQ(e.target.value)} />

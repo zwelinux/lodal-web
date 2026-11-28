@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError, token, type ProjectSummary } from "@/lib/api";
 import HiddenList from "./HiddenList";
 import SimpleBar from "./SimpleBar";
+import Icon from "./Icon";
 
 export default function ProjectsHome() {
   const router = useRouter();
@@ -67,22 +68,18 @@ export default function ProjectsHome() {
 
         <form className="newProject" onSubmit={create}>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New project, e.g. Video Content Creation" aria-label="Project name" maxLength={120} />
-          <button className="btn primary">Create project</button>
+          <button className="btn primary ico" aria-label="Create project" title="Create project"><Icon name="plus" size={20} /></button>
         </form>
         {msg && (
           <div className="notice" role="status">
             {msg}
-            <button className="iconBtn" aria-label="Dismiss" onClick={() => setMsg("")}>
-              ×
-            </button>
+            <button className="iconBtn" aria-label="Dismiss" title="Dismiss" onClick={() => setMsg("")}><Icon name="x" /></button>
           </div>
         )}
         {note && showNote && !msg && (
           <div className="notice" role="status">
             {note === "hidden" ? "Hidden. Everything in it is kept. Bring it back from “Hidden projects” below." : "Deleted."}
-            <button className="iconBtn" aria-label="Dismiss" onClick={() => setShowNote(false)}>
-              ×
-            </button>
+            <button className="iconBtn" aria-label="Dismiss" title="Dismiss" onClick={() => setShowNote(false)}><Icon name="x" /></button>
           </div>
         )}
         {error && (
@@ -110,9 +107,7 @@ export default function ProjectsHome() {
               {p.is_owner && <small>You own this</small>}
             </Link>
             {p.is_owner && (
-              <button className="x cardDelete" aria-label={`Delete ${p.name}`} title="Delete" onClick={() => removeProject(p)}>
-                ×
-              </button>
+              <button className="x cardDelete" aria-label={`Delete ${p.name}`} title="Delete" onClick={() => removeProject(p)}><Icon name="x" /></button>
             )}
             </div>
           ))}

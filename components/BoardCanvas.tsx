@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { api, ApiError, token, type BoardDetail } from "@/lib/api";
+import { api, ApiError, boardImageUrl, token, type BoardDetail } from "@/lib/api";
+import Icon, { type IconName } from "./Icon";
 import { anchor, curve, nearestAnchor, OPPOSITE, SIDES, SIZES, strokePath, uid, type BoardData, type BoardNode, type NodeKind, type Point, type Side } from "@/lib/boards";
 
 type View = { x: number; y: number; z: number };
@@ -17,13 +18,13 @@ type Gesture =
   | { mode: "pen"; id: string; before: BoardData };
 
 const EMPTY: BoardData = { nodes: [], edges: [], strokes: [] };
-const SHAPES: { kind: NodeKind; label: string; icon: string }[] = [
-  { kind: "box", label: "Box", icon: "▭" },
-  { kind: "round", label: "Start or end", icon: "⬭" },
-  { kind: "diamond", label: "Decision", icon: "◇" },
-  { kind: "circle", label: "Circle", icon: "○" },
-  { kind: "sticky", label: "Sticky note", icon: "▤" },
-  { kind: "text", label: "Text", icon: "T" },
+const SHAPES: { kind: NodeKind; label: string; icon: IconName }[] = [
+  { kind: "box", label: "Box", icon: "box" },
+  { kind: "round", label: "Start or end", icon: "pill" },
+  { kind: "diamond", label: "Decision", icon: "diamond" },
+  { kind: "circle", label: "Circle", icon: "circle" },
+  { kind: "sticky", label: "Sticky note", icon: "sticky" },
+  { kind: "text", label: "Text", icon: "text" },
 ];
 const COLORS = ["", "yellow", "green", "blue", "pink"];
 const MIN_Z = 0.2;
@@ -40,7 +41,11 @@ function buzz() {
 /** The drawing space: shapes, arrows that stick to the nearest point, and a pen. Saves by itself. */
 export default function BoardCanvas() {
   const id = Number(useParams<{ id: string }>().id);
-  const embedded = useSearchParams().get("embed") === "1"; // inside the phone app, which has its own back button
+  const query = useSearchParams();
+  const embedded = query.get("embed") === "1"; // inside the phone app, which has its own back button
+  const pictures = !embedded || query.get("pics") === "1"; // older phone apps cannot open the camera safely, so no picture button there
+  const [adding, setAdding] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
@@ -229,6 +234,43 @@ export default function BoardCanvas() {
     setEditing(null);
   }
 
+  async function addPicture(f: File | undefined | null) {
+    if (!f || !loaded || !pictures) return;
+    setAdding(true);
+    setError("");
+    try {
+      const up = await api.uploadBoardImage(id, f);
+      const rect = box.current!.getBoundingClientRect();
+      const v = viewRef.current;
+      const k = Math.min(1, 300 / Math.max(up.width, up.height));
+      const w = Math.max(60, Math.round(up.width * k));
+      const h = Math.max(36, Math.round(up.height * k));
+      const node: BoardNode = { id: uid(), kind: "image", src: up.token, w, h, text: "", x: Math.round((rect.width / 2 - v.x) / v.z - w / 2), y: Math.round((rect.height / 2 - v.y) / v.z - h / 2) };
+      change({ ...docRef.current, nodes: [...docRef.current.nodes, node] });
+      setTool("select");
+      setSelected({ type: "node", id: node.id });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not add the picture.");
+    }
+    setAdding(false);
+  }
+  // paste a copied picture straight onto the board
+  const paste = useRef<(f: File) => void>(() => {});
+  useEffect(() => {
+    paste.current = addPicture;
+  });
+  useEffect(() => {
+    const on = (e: ClipboardEvent) => {
+      const f = [...(e.clipboardData?.files ?? [])].find((x) => x.type.startsWith("image/"));
+      if (f) {
+        e.preventDefault();
+        paste.current(f);
+      }
+    };
+    window.addEventListener("paste", on);
+    return () => window.removeEventListener("paste", on);
+  }, []);
+
   const setNode = (nodeId: string, patch: Partial<BoardNode>) => ({ ...docRef.current, nodes: docRef.current.nodes.map((n) => (n.id === nodeId ? { ...n, ...patch } : n)) });
 
   // ---------- pointer: pan, zoom, move, resize, connect, draw ----------
@@ -338,7 +380,9 @@ export default function BoardCanvas() {
       setGuides({ x: gx, y: gy });
       put(setNode(g.id, { x: Math.round(x), y: Math.round(y) }));
     } else if (g.mode === "resize") {
-      put(setNode(g.id, { w: Math.round(Math.max(60, g.node.w + w.x - g.start.x)), h: Math.round(Math.max(36, g.node.h + w.y - g.start.y)) }));
+      const nw = Math.max(60, g.node.w + w.x - g.start.x);
+      const nh = g.node.kind === "image" ? (nw * g.node.h) / g.node.w : Math.max(36, g.node.h + w.y - g.start.y); // a picture keeps its shape
+      put(setNode(g.id, { w: Math.round(nw), h: Math.round(nh) }));
     } else if (g.mode === "connect") {
       const target = nearestAnchor(docRef.current.nodes, w, 40 / z, g.from);
       const snap = target ? `${target.node}.${target.side}` : "";
@@ -363,7 +407,7 @@ export default function BoardCanvas() {
     const cancelled = e.type === "pointercancel";
     if (g.mode === "move" || g.mode === "resize" || g.mode === "pen") {
       if (g.mode === "move" && !g.moved) {
-        if (g.wasSelected && !cancelled) setEditing(g.id); // a second tap on a shape writes in it
+        if (g.wasSelected && !cancelled && g.node.kind !== "image") setEditing(g.id); // a second tap on a shape writes in it
       } else {
         remember(g.before);
         put({ ...docRef.current }); // a fresh copy, so the finished change is saved
@@ -442,20 +486,16 @@ export default function BoardCanvas() {
     <div className="boardPage">
       <header className="boardHead">
         {!embedded && (
-          <Link href="/app/boards" className="backLink" aria-label="All boards">
-            ←<span> Boards</span>
+          <Link href="/app/boards" className="iconBtn boardBack" aria-label="All boards" title="All boards">
+            <Icon name="back" size={20} />
           </Link>
         )}
         <input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={rename} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} placeholder="Untitled board" aria-label="Board name" maxLength={200} disabled={!loaded} />
         <span className={`boardStatus ${status}`} role="status">
           {status === "saved" ? "Saved" : status === "saving" ? "Saving…" : "Offline, will retry"}
         </span>
-        <button className="iconBtn" onClick={undo} disabled={!past.length} aria-label="Undo" title="Undo">
-          ↶
-        </button>
-        <button className="iconBtn" onClick={redo} disabled={!future.length} aria-label="Redo" title="Redo">
-          ↷
-        </button>
+        <button className="iconBtn" onClick={undo} disabled={!past.length} aria-label="Undo" title="Undo"><Icon name="undo" size={20} /></button>
+        <button className="iconBtn" onClick={redo} disabled={!future.length} aria-label="Redo" title="Redo"><Icon name="redo" size={20} /></button>
       </header>
       {error && (
         <p className="boardError" role="alert">
@@ -472,7 +512,12 @@ export default function BoardCanvas() {
         onPointerCancel={up}
         onDoubleClick={(e) => {
           const n = (e.target as Element).closest<HTMLElement>("[data-hit='node']")?.dataset.node;
-          if (n) setEditing(n);
+          if (n && docRef.current.nodes.find((x) => x.id === n)?.kind !== "image") setEditing(n);
+        }}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          addPicture([...e.dataTransfer.files].find((x) => x.type.startsWith("image/")));
         }}
       >
         <div className="boardWorld" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})`, ["--inv" as string]: 1 / view.z }}>
@@ -519,7 +564,10 @@ export default function BoardCanvas() {
                   <polygon points="50,1 99,50 50,99 1,50" />
                 </svg>
               )}
-              {editing === n.id ? (
+              {n.kind === "image" ? (
+                // eslint-disable-next-line @next/next/no-img-element -- it comes from the person's own Drive through the API
+                <img src={boardImageUrl(n.src ?? "")} alt="Picture on the board" draggable={false} />
+              ) : editing === n.id ? (
                 <textarea
                   autoFocus
                   value={n.text}
@@ -550,43 +598,42 @@ export default function BoardCanvas() {
       </div>
 
       <div className="boardZoom">
-        <button onClick={() => zoomBy(1.25)} aria-label="Zoom in">
-          +
-        </button>
-        <button onClick={() => zoomBy(0.8)} aria-label="Zoom out">
-          −
-        </button>
+        <button onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in"><Icon name="plus" /></button>
+        <button onClick={() => zoomBy(0.8)} aria-label="Zoom out" title="Zoom out"><Icon name="minus" /></button>
       </div>
       {selected && (
         <div className="boardPick">
-          {picked && picked.kind !== "text" && (
+          {picked && picked.kind !== "text" && picked.kind !== "image" && (
             <>
               {COLORS.map((c) => (
                 <button key={c || "plain"} className={`swatch ${c}`} aria-label={`Colour: ${c || "plain"}`} aria-pressed={(picked.color ?? "") === c} onClick={() => change(setNode(picked.id, { color: c }))} />
               ))}
             </>
           )}
-          {picked && (
-            <button className="btn" onClick={() => setEditing(picked.id)}>
-              Write
-            </button>
+          {picked && picked.kind !== "image" && (
+            <button className="btn ico" onClick={() => setEditing(picked.id)} aria-label="Write in the shape" title="Write in the shape"><Icon name="edit" /></button>
           )}
-          <button className="btn dangerLink" onClick={remove}>
-            Delete
-          </button>
+          <button className="btn ico dangerLink" onClick={remove} aria-label="Delete" title="Delete"><Icon name="trash" /></button>
         </div>
       )}
       <nav className="boardTools" aria-label="Drawing tools">
-        <button aria-pressed={tool === "select"} onClick={() => setTool("select")} title="Select and move">
-          <b>↖</b>
-          <small>Move</small>
-        </button>
+        <button aria-pressed={tool === "select"} onClick={() => setTool("select")} aria-label="Select and move" title="Select and move"><Icon name="pointer" size={22} /></button>
         {SHAPES.map((s) => (
-          <button key={s.kind} onClick={() => add(s.kind)} disabled={!loaded} title={`Add: ${s.label}`}>
-            <b>{s.icon}</b>
-            <small>{s.label}</small>
-          </button>
+          <button key={s.kind} onClick={() => add(s.kind)} disabled={!loaded} title={`Add: ${s.label}`} aria-label={`Add: ${s.label}`}><Icon name={s.icon} size={22} /></button>
         ))}
+        {pictures && (
+          <button onClick={() => file.current?.click()} disabled={!loaded || adding} title="Add a picture (kept in your Google Drive)" aria-label="Add a picture"><Icon name={adding ? "clock" : "image"} size={22} /></button>
+        )}
+        <input
+          ref={file}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          hidden
+          onChange={(e) => {
+            addPicture(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
         <button
           aria-pressed={tool === "pen"}
           onClick={() => {
@@ -594,11 +641,8 @@ export default function BoardCanvas() {
             setSelected(null);
             setEditing(null);
           }}
-          title="Draw freehand"
-        >
-          <b>✎</b>
-          <small>Pen</small>
-        </button>
+          aria-label="Draw freehand" title="Draw freehand"
+        ><Icon name="pen" size={22} /></button>
       </nav>
     </div>
   );

@@ -7,6 +7,7 @@ import DirectChat from "./DirectChat";
 import ReportDialog from "./ReportDialog";
 import SimpleBar from "./SimpleBar";
 import CityScene, { scenePos } from "./CityScene";
+import Icon from "./Icon";
 
 function ago(iso: string): string {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -233,9 +234,7 @@ export default function PulseHome() {
             {data && <CityScene lights={data.lights} selected={selected} onSelect={setSelected} />}
             {sel && pos && (
               <div className={`mapCardPop ${side} ${below ? "below" : ""}`} style={pos} role="dialog" aria-label={`${sel.nickname}, profile`}>
-                <button className="x show" aria-label="Close" onClick={() => setSelected(null)}>
-                  ×
-                </button>
+                <button className="x show" aria-label="Close" title="Close" onClick={() => setSelected(null)}><Icon name="x" /></button>
                 <div className="profHead">
                   <span className="avatar big" style={{ background: `hsl(${((sel.user ?? 0) * 67) % 360} 55% 48%)` }} aria-hidden="true">
                     {(sel.nickname ?? "?").slice(0, 1).toUpperCase()}
@@ -253,32 +252,20 @@ export default function PulseHome() {
                 </div>
                 {!sel.mine && sel.user !== undefined && (
                   <div className="profActions">
-                    <button className={`checkBtn ${sel.checked ? "on" : ""}`} disabled={sel.checked} onClick={() => checkPulse(sel.user as number)} title="Let them know you saw they are here">
-                      💓 {sel.checked ? "Checked" : "Check pulse"}
-                    </button>
+                    <button className={`checkBtn ${sel.checked ? "on" : ""}`} disabled={sel.checked} onClick={() => checkPulse(sel.user as number)} title={sel.checked ? "Checked" : "Check pulse: let them know you saw they are here"} aria-label={sel.checked ? "Checked" : "Check pulse"}><Icon name={sel.checked ? "check" : "heart"} /></button>
                     {sel.relation === "friend" ? (
-                      <button className="checkBtn on" onClick={() => setChatWith({ user: sel.user as number, nickname: sel.nickname as string })}>
-                        💬 Message
-                      </button>
+                      <button className="checkBtn on" onClick={() => setChatWith({ user: sel.user as number, nickname: sel.nickname as string })} aria-label="Message" title="Message"><Icon name="chat" /></button>
                     ) : sel.relation === "requested" ? (
-                      <button className="checkBtn" disabled>
-                        Request sent
-                      </button>
+                      <button className="checkBtn" disabled aria-label="Request sent" title="Request sent"><Icon name="clock" /></button>
                     ) : sel.relation === "incoming" ? (
                       <>
-                        <button className="checkBtn on" onClick={() => addFriend(sel.user as number)}>
-                          🤝 Accept friend
-                        </button>
+                        <button className="checkBtn on" onClick={() => addFriend(sel.user as number)} aria-label="Accept friend" title="Accept friend"><Icon name="check" /></button>
                         {sel.request_id ? (
-                          <button className="checkBtn" onClick={() => answer(sel.request_id as number, false)}>
-                            Decline
-                          </button>
+                          <button className="checkBtn" onClick={() => answer(sel.request_id as number, false)} aria-label="Decline" title="Decline"><Icon name="x" /></button>
                         ) : null}
                       </>
                     ) : (
-                      <button className="checkBtn" onClick={() => addFriend(sel.user as number)}>
-                        ➕ Add friend
-                      </button>
+                      <button className="checkBtn" onClick={() => addFriend(sel.user as number)} aria-label="Add friend" title="Add friend"><Icon name="userPlus" /></button>
                     )}
                   </div>
                 )}
@@ -305,12 +292,8 @@ export default function PulseHome() {
                 )}
                 {!sel.mine && sel.user !== undefined && (
                   <p className="profFoot">
-                    <button className="linkBtn" onClick={() => setReport({ user: sel.user as number, nickname: sel.nickname as string })}>
-                      Report
-                    </button>
-                    <button className="linkBtn" onClick={() => blockUser(sel.user as number, sel.nickname as string)}>
-                      Block
-                    </button>
+                    <button className="btn ico small" onClick={() => setReport({ user: sel.user as number, nickname: sel.nickname as string })} aria-label="Report" title="Report"><Icon name="flag" size={16} /></button>
+                    <button className="btn ico small" onClick={() => blockUser(sel.user as number, sel.nickname as string)} aria-label="Block" title="Block"><Icon name="ban" size={16} /></button>
                   </p>
                 )}
               </div>
@@ -324,9 +307,7 @@ export default function PulseHome() {
             {data.me.visible ? (
               <p>
                 You show up as <b>{data.me.nickname}</b>. Others can send you a 👏.{" "}
-                <button className="linkBtn" disabled={busy} onClick={() => setVisible(false)}>
-                  Hide me
-                </button>
+                <button className="btn ico small" disabled={busy} onClick={() => setVisible(false)} aria-label="Hide me" title="Hide me"><Icon name="eyeOff" size={16} /></button>
               </p>
             ) : (
               <>
@@ -341,9 +322,7 @@ export default function PulseHome() {
                   }}
                 >
                   <input value={nick} onChange={(e) => setNick(e.target.value)} placeholder="Nickname, e.g. Mia" aria-label="Nickname" maxLength={20} required />
-                  <button className="btn primary" disabled={busy}>
-                    Show me
-                  </button>
+                  <button className="btn primary ico" disabled={busy} aria-label="Show me" title="Show me"><Icon name="eye" /></button>
                 </form>
               </>
             )}

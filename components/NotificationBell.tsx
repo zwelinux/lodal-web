@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api, type AppNotification } from "@/lib/api";
 import { useDismiss } from "@/lib/useDismiss";
+import Icon from "./Icon";
 
 const freshNonce = () => Date.now(); // a new value each tap, so the same person can be opened again
 
@@ -85,9 +86,7 @@ export default function NotificationBell() {
           <div className="notifHead">
             <b>Notifications</b>
             {unread > 0 && (
-              <button className="linkBtn" onClick={markAll}>
-                Mark all as read
-              </button>
+              <button className="btn ico small" onClick={markAll} aria-label="Mark all as read" title="Mark all as read"><Icon name="checks" size={16} /></button>
             )}
           </div>
           {items.length === 0 ? (

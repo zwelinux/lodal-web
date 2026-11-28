@@ -23,6 +23,7 @@ import AutoTextarea from "./AutoTextarea";
 import TaskList from "./TaskList";
 import OverdueCard from "./OverdueCard";
 import { completeTask, findOverdue, planRollover, type OverdueItem } from "@/lib/overdue";
+import Icon from "./Icon";
 
 const HIDE_DAY_KEY = "lodal.hideForDay";
 /** Subjects hidden for one day, kept on this device. Entries older than yesterday are dropped. */
@@ -388,12 +389,10 @@ function PlannerInner() {
           title={seen === "dark" ? "Light mode" : "Dark mode"}
           onClick={() => chooseTheme(seen === "dark" ? "light" : "dark")}
         >
-          {seen === "dark" ? "☀" : "☾"}
+          <Icon name={seen === "dark" ? "sun" : "moon"} size={20} />
         </button>
         <div className="menuWrap">
-          <button className="iconBtn" aria-label="Account" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-            ⋯
-          </button>
+          <button className="iconBtn" aria-label="Account" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
           {menu && (
             <div className="menu" role="menu">
               <div className="menuInfo">
@@ -451,9 +450,7 @@ function PlannerInner() {
       {notice && (
         <div className="notice" role="status">
           {notice}
-          <button className="iconBtn" aria-label="Dismiss" onClick={() => setNotice("")}>
-            ×
-          </button>
+          <button className="iconBtn" aria-label="Dismiss" title="Dismiss" onClick={() => setNotice("")}><Icon name="x" /></button>
         </div>
       )}
 
@@ -543,9 +540,7 @@ function AddSubject({ onAdd }: { onAdd: (name: string) => void }) {
   const [name, setName] = useState("");
   if (!open)
     return (
-      <button className="btn addSubject" onClick={() => setOpen(true)}>
-        + Add subject
-      </button>
+      <button className="btn ico addSubject" onClick={() => setOpen(true)} aria-label="Add subject" title="Add subject"><Icon name="plus" size={20} /></button>
     );
   return (
     <form
@@ -558,10 +553,8 @@ function AddSubject({ onAdd }: { onAdd: (name: string) => void }) {
       }}
     >
       <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Subject name, e.g. Family" aria-label="Subject name" maxLength={120} />
-      <button className="btn primary">Add</button>
-      <button type="button" className="btn" onClick={() => setOpen(false)}>
-        Cancel
-      </button>
+      <button className="btn primary ico" aria-label="Add" title="Add"><Icon name="check" /></button>
+      <button type="button" className="btn ico" onClick={() => setOpen(false)} aria-label="Cancel" title="Cancel"><Icon name="x" /></button>
     </form>
   );
 }
@@ -631,9 +624,7 @@ function WeekGrid({ days, view, setView, moveTask, assigned, gcal, toggleTicket,
                   </svg>
                 </button>
               )}
-              <button className="x" aria-label={`Delete ${s.name}`} onClick={() => removeSubject(s)}>
-                ×
-              </button>
+              <button className="x" aria-label={`Delete ${s.name}`} title="Delete" onClick={() => removeSubject(s)}><Icon name="x" size={16} /></button>
             </div>
             {days.map((d) => (
               <Cell key={d} today={d === t} past={d < t} drag={view === "week" ? { sid: s.id, date: d } : undefined} onDropTask={(p) => moveTask(p, s.id, d)} label={`${s.name}, ${weekdayShort(d)} ${dayNum(d)}`} value={cells[key(s.id, d)] ?? ""} onChange={(v) => setCell(s.id, d, v)} />
@@ -764,9 +755,7 @@ function GcalList({ events }: { events: CalendarEvent[] }) {
               <a className="gcalItem" href={e.link} target="_blank" rel="noreferrer" title="Open the Google Meet call">
                 {body}
               </a>
-              <button type="button" className="gcalX" aria-label="Remove this call" title="Remove this call" onClick={() => remove(e.id)}>
-                ×
-              </button>
+              <button type="button" className="gcalX" aria-label="Remove this call" title="Remove this call" onClick={() => remove(e.id)}><Icon name="x" size={14} /></button>
             </div>
           ) : (
             <div key={e.id} className="gcalItem">
@@ -946,23 +935,15 @@ function DayView({
       )}
       {subjects.length === 0 && assigned.length === 0 && <p className="empty">Add your first subject to begin, for example “Work” or “Family”.</p>}
 
-      <button className="linkBtn manageBtn" onClick={() => setManage(!manage)}>
-        {manage ? "Done editing subjects" : "Edit subjects"}
-      </button>
+      <button className="btn ico manageBtn" onClick={() => setManage(!manage)} aria-label={manage ? "Done editing subjects" : "Edit subjects"} title={manage ? "Done editing subjects" : "Edit subjects"}><Icon name={manage ? "check" : "edit"} /></button>
       {manage && (
         <div className="card">
           {subjects.map((s, i) => (
             <div key={s.id} className="manageRow">
-              <button className="x show" aria-label={`Move ${s.name} up`} disabled={i === 0} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i - 1))}>
-                ↑
-              </button>
-              <button className="x show" aria-label={`Move ${s.name} down`} disabled={i === subjects.length - 1} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i + 1))}>
-                ↓
-              </button>
+              <button className="x show" aria-label={`Move ${s.name} up`} disabled={i === 0} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i - 1))}><Icon name="up" size={16} /></button>
+              <button className="x show" aria-label={`Move ${s.name} down`} disabled={i === subjects.length - 1} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i + 1))}><Icon name="down" size={16} /></button>
               <SubjectName key={s.name} s={s} rename={renameSubject} />
-              <button className="x show" aria-label={`Delete ${s.name}`} onClick={() => removeSubject(s)}>
-                Delete
-              </button>
+              <button className="x show" aria-label={`Delete ${s.name}`} title="Delete" onClick={() => removeSubject(s)}><Icon name="trash" size={16} /></button>
             </div>
           ))}
           <AddSubject onAdd={addSubject} />

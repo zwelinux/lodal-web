@@ -5,11 +5,14 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, token, type NoteDetail, type NoteFolder } from "@/lib/api";
 import { ago } from "@/lib/ago";
+import { useDismiss } from "@/lib/useDismiss";
+import FolderPicker from "./FolderPicker";
 import NoteEditor from "./NoteEditor";
 import NoteHistory from "./NoteHistory";
 import NoteProof from "./NoteProof";
 import ShareNote from "./ShareNote";
 import SimpleBar from "./SimpleBar";
+import Icon from "./Icon";
 
 type Status = "saved" | "saving" | "unsaved" | "error" | "conflict";
 const LABEL: Record<Status, string> = { saved: "Saved", saving: "Saving…", unsaved: "Editing…", error: "Not saved. Trying again", conflict: "Not saved" };
@@ -30,6 +33,8 @@ export default function NoteView() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [proofOpen, setProofOpen] = useState(false);
   const [folders, setFolders] = useState<NoteFolder[]>([]);
+  const [menu, setMenu] = useState(false);
+  useDismiss(menu, useCallback(() => setMenu(false), []));
 
   const titleBox = useRef<HTMLInputElement>(null);
   const body = useRef(""); // the newest text in the editor
@@ -191,9 +196,18 @@ export default function NoteView() {
     );
   if (!note) return <div className="loading">Loading note…</div>;
 
-  async function moveTo(value: string) {
+  async function createFolder(name: string) {
     try {
-      const n = await api.moveNote(id, value ? Number(value) : null);
+      const f = await api.createFolder(name);
+      setFolders((l) => [...l, f]);
+      await moveTo(f.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not make the folder.");
+    }
+  }
+  async function moveTo(folder: number | null) {
+    try {
+      const n = await api.moveNote(id, folder);
       setNote((cur) => (cur ? { ...cur, folder: n.folder } : cur));
     } catch (e) {
       fail(e);
@@ -206,49 +220,44 @@ export default function NoteView() {
       <SimpleBar />
       <main className="noteWrap">
         <div className="noteTop">
-          <Link href="/app/notes" className="backLink">
-            ← All notes
-          </Link>
+          <Link href="/app/notes" className="btn ico small" aria-label="All notes" title="All notes"><Icon name="back" /></Link>
           <div className="noteActions">
             {canEdit && (
               <span className={`saveState ${status}`} role="status">
                 {LABEL[status]}
               </span>
             )}
-            {canEdit && (
-              <button className="linkBtn" onClick={() => setHistoryOpen(true)}>
-                History
-              </button>
-            )}
-            {note.is_owner && (
-              <button className="linkBtn" onClick={() => setProofOpen(true)}>
-                Proof
-              </button>
-            )}
-            {note.is_owner && folders.length > 0 && (
-              <select className="folderPick" aria-label="Folder" value={note.folder ?? ""} onChange={(e) => moveTo(e.target.value)}>
-                <option value="">No folder</option>
-                {folders.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                  </option>
-                ))}
-              </select>
-            )}
-            {note.is_owner && (
-              <button className="btn" onClick={() => setShareOpen(true)}>
-                {note.public_url || note.shares.length ? "Shared" : "Share"}
-              </button>
-            )}
-            {note.is_owner ? (
-              <button className="linkBtn" onClick={remove}>
-                Delete
-              </button>
-            ) : (
-              <button className="linkBtn" onClick={leave}>
-                Leave
-              </button>
-            )}
+            <div className="menuWrap">
+              <button className="iconBtn" aria-label="Note options" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
+              {menu && (
+                <div className="menu" role="menu" onClick={() => setMenu(false)}>
+                  {note.is_owner && (
+                    <button role="menuitem" onClick={() => setShareOpen(true)}>
+                      {note.public_url || note.shares.length ? "Sharing…" : "Share…"}
+                    </button>
+                  )}
+                  {canEdit && (
+                    <button role="menuitem" onClick={() => setHistoryOpen(true)}>
+                      History
+                    </button>
+                  )}
+                  {note.is_owner && (
+                    <button role="menuitem" onClick={() => setProofOpen(true)}>
+                      Proof this is yours
+                    </button>
+                  )}
+                  {note.is_owner ? (
+                    <button role="menuitem" className="danger" onClick={remove}>
+                      Delete note
+                    </button>
+                  ) : (
+                    <button role="menuitem" className="danger" onClick={leave}>
+                      Leave note
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -309,7 +318,10 @@ export default function NoteView() {
           {note.updated_by ? `Last edited by ${note.updated_by} ` : "Edited "}
           {ago(note.updated_at)}
           {!canEdit && " · You can read this note"}
+          {note.in_drive && " · In your Google Drive"}
+          {note.is_owner && (note.public_url || note.shares.length > 0) && " · Shared"}
         </p>
+        {note.is_owner && <FolderPicker folders={folders} current={note.folder} onMove={moveTo} onCreate={createFolder} />}
 
         <NoteEditor
           value={text}

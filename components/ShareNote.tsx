@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, type NoteDetail } from "@/lib/api";
+import Icon from "./Icon";
 
 /** Owner only: a public read-only link for clients, and people who can edit or read. */
 export default function ShareNote({ note, onClose, onChange }: { note: NoteDetail; onClose: () => void; onChange: (n: NoteDetail) => void }) {
@@ -46,9 +47,7 @@ export default function ShareNote({ note, onClose, onChange }: { note: NoteDetai
       <div className="dialog wide" role="dialog" aria-modal="true" aria-labelledby="shareTitle" onClick={(e) => e.stopPropagation()}>
         <div className="dialogHead">
           <h2 id="shareTitle">Share this note</h2>
-          <button className="iconBtn" aria-label="Close" onClick={onClose}>
-            ×
-          </button>
+          <button className="iconBtn" aria-label="Close" title="Close" onClick={onClose}><Icon name="x" /></button>
         </div>
 
         <section className="pending shareBox">
@@ -70,9 +69,7 @@ export default function ShareNote({ note, onClose, onChange }: { note: NoteDetai
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              <button className="linkBtn" disabled={busy} onClick={() => run(() => api.setNotePublic(note.id, false))}>
-                Stop sharing the link
-              </button>
+              <button className="btn ico small" disabled={busy} onClick={() => run(() => api.setNotePublic(note.id, false))} aria-label="Stop sharing the link" title="Stop sharing the link"><Icon name="unlink" size={16} /></button>
             </>
           ) : (
             <>
@@ -92,9 +89,7 @@ export default function ShareNote({ note, onClose, onChange }: { note: NoteDetai
               <option value="edit">Can edit</option>
               <option value="view">Can view</option>
             </select>
-            <button className="btn primary" disabled={busy}>
-              Add
-            </button>
+            <button className="btn primary ico" disabled={busy} aria-label="Add person" title="Add person"><Icon name="userPlus" /></button>
           </form>
           {note.shares.map((s) => (
             <div key={s.id} className="pendingRow">
@@ -103,9 +98,7 @@ export default function ShareNote({ note, onClose, onChange }: { note: NoteDetai
                 <option value="edit">Can edit</option>
                 <option value="view">Can view</option>
               </select>
-              <button className="x show" aria-label={`Remove ${s.email}`} disabled={busy} onClick={() => run(() => api.removeNoteShare(note.id, s.id))}>
-                ×
-              </button>
+              <button className="x show" aria-label={`Remove ${s.email}`} disabled={busy} onClick={() => run(() => api.removeNoteShare(note.id, s.id))}><Icon name="x" size={16} /></button>
             </div>
           ))}
           <p className="fine">They sign in with Google using that email. People who can edit can change the note, but only you can delete it or change who it is shared with.</p>

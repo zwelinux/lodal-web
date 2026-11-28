@@ -46,7 +46,7 @@ export type PublicReport = {
   subjects: ProjectSubject[];
   tickets: { id: number; title: string; date: string; subject: number | null; done: boolean }[];
 };
-export type BoardItem = { id: number; title: string; updated_at: string; items: number };
+export type BoardItem = { id: number; title: string; updated_at: string; items: number; in_drive?: boolean };
 export type BoardDetail = BoardItem & { version: number; data: BoardData };
 export type NoteListItem = { id: number; title: string; snippet: string; updated_at: string; mine: boolean; folder: number | null; can_edit: boolean; owner: string; shared: boolean };
 export type NoteFolder = { id: number; name: string; count: number };
@@ -56,7 +56,7 @@ export type NoteProofItem = { id: number; created_at: string; note_version: numb
 export type DriveStatus = { enabled: boolean; connected: boolean; email: string; pictures: number; notes: number };
 export type CalendarStatus = { enabled: boolean; connected: boolean; email: string; last_synced_at: string | null; error: string; events: number };
 export type NoteShare = { id: number; email: string; can_edit: boolean };
-export type NoteDetail = { id: number; title: string; body: string; version: number; updated_at: string; updated_by: string; is_owner: boolean; folder: number | null; can_edit: boolean; owner: string; public_url: string; shares: NoteShare[] };
+export type NoteDetail = { id: number; title: string; body: string; version: number; updated_at: string; updated_by: string; is_owner: boolean; folder: number | null; in_drive?: boolean; can_edit: boolean; owner: string; public_url: string; shares: NoteShare[] };
 export type PublicNote = { title: string; body: string; updated_at: string };
 export type InvitePreview = { project: string; email: string; friend: boolean; invited_by: string | null; expired: boolean; accepted: boolean };
 
@@ -120,6 +120,9 @@ const withFile = (file: File, text: string) => {
   if (text) f.append("text", text);
   return f;
 };
+
+/** The address of a picture on a board. */
+export const boardImageUrl = (tokenValue: string) => `${API}/board-images/${encodeURIComponent(tokenValue)}`;
 
 /** The address of a picture or file sent in a chat. */
 export const chatFileUrl = (tokenValue: string) => `${API}/chat-files/${tokenValue}`;
@@ -231,6 +234,7 @@ export const api = {
   board: (id: number) => call<BoardDetail>(`/boards/${id}`),
   createBoard: () => call<BoardDetail>("/boards", { method: "POST", body: body({}) }),
   saveBoard: (id: number, p: { title?: string; data?: BoardData; base_version?: number }, keepalive = false) => call<BoardDetail>(`/boards/${id}`, { method: "PATCH", body: body(p), keepalive }),
+  uploadBoardImage: (id: number, file: File) => call<{ token: string; width: number; height: number }>(`/boards/${id}/images`, { method: "POST", body: withFile(file, "") }),
   deleteBoard: (id: number) => call<void>(`/boards/${id}`, { method: "DELETE" }),
   noteFolders: () => call<NoteFolder[]>("/note-folders"),
   createFolder: (name: string) => call<NoteFolder>("/note-folders", { method: "POST", body: body({ name }) }),

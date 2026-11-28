@@ -1,7 +1,7 @@
 "use client";
 import { ask } from "./DialogHost";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { CONTRIBUTE_URL } from "@/lib/legal";
 import { api, token, type User } from "@/lib/api";
 import { applyTheme, effectiveTheme, getTheme, type ThemeChoice } from "@/lib/theme";
@@ -9,6 +9,7 @@ import { useDismiss } from "@/lib/useDismiss";
 import AppTabs from "./AppTabs";
 import LogoMark from "./LogoMark";
 import NotificationBell from "./NotificationBell";
+import Icon from "./Icon";
 
 /** Top bar for the Projects pages. Same controls as the personal planner: tabs, theme switch and account menu. */
 export default function SimpleBar() {
@@ -23,6 +24,9 @@ export default function SimpleBar() {
   }, []);
 
   useDismiss(menu, useCallback(() => setMenu(false), []));
+  // the server does not know the theme: show it only once the page runs in the browser, so the icon is never the wrong one
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const dark = mounted && seen === "dark";
 
   const choose = (t: ThemeChoice) => {
     applyTheme(t);
@@ -56,17 +60,14 @@ export default function SimpleBar() {
       <NotificationBell />
       <button
         className="iconBtn themeBtn"
-        suppressHydrationWarning
-        aria-label={seen === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-        title={seen === "dark" ? "Light mode" : "Dark mode"}
-        onClick={() => choose(seen === "dark" ? "light" : "dark")}
+        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+        title={dark ? "Light mode" : "Dark mode"}
+        onClick={() => choose(dark ? "light" : "dark")}
       >
-        {seen === "dark" ? "☀" : "☾"}
+        <Icon name={dark ? "sun" : "moon"} size={20} />
       </button>
       <div className="menuWrap">
-        <button className="iconBtn" aria-label="Account" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-          ⋯
-        </button>
+        <button className="iconBtn" aria-label="Account" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
         {menu && (
           <div className="menu" role="menu">
             <div className="menuInfo">

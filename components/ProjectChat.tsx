@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, chatSocketUrl, token, type ChatMessage } from "@/lib/api";
 import { ChatContent, ChatTools, SaveToNote } from "./ChatExtras";
 import ReportDialog from "./ReportDialog";
+import Icon from "./Icon";
 
 function clock(iso: string): string {
   const d = new Date(iso);
@@ -220,10 +221,8 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
           <h2>
             Chat <span className={`liveDot ${live ? "on" : ""}`} title={live ? "Live" : "Reconnecting…"} />
           </h2>
-          <button className="x show" aria-label="Close chat" onClick={() => setOpen(false)}>
-            ×
-          </button>
-        </header>
+          <button className="x show" aria-label="Close chat" onClick={() => setOpen(false)}><Icon name="x" /></button>
+</header>
         <div
           className="chatList"
           ref={listRef}
@@ -252,19 +251,13 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
                 <div className="chatBubble">
                   <ChatContent text={m.text} file={m.file} meet={m.meet} />
                   {m.text && (
-                    <button className="chatDel chatSaveBtn" aria-label="Save to a note" title="Save to a note" onClick={() => setSaving(m)}>
-                      ✎
-                    </button>
+                    <button className="chatDel chatSaveBtn" aria-label="Save to a note" title="Save to a note" onClick={() => setSaving(m)}><Icon name="notePlus" size={15} /></button>
                   )}
                   {(mine || isOwner) && (
-                    <button className="chatDel" aria-label="Delete message" title="Delete" onClick={() => remove(m)}>
-                      ×
-                    </button>
+                    <button className="chatDel" aria-label="Delete message" title="Delete" onClick={() => remove(m)}><Icon name="trash" size={15} /></button>
                   )}
                   {!mine && (
-                    <button className="chatDel chatFlag" aria-label="Report message" title="Report" onClick={() => setReport(m)}>
-                      ⚑
-                    </button>
+                    <button className="chatDel chatFlag" aria-label="Report message" title="Report" onClick={() => setReport(m)}><Icon name="flag" size={15} /></button>
                   )}
                 </div>
               </div>
@@ -299,9 +292,7 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
               }
             }}
           />
-          <button className="btn primary" disabled={!draft.trim() || sending}>
-            Send
-          </button>
+          <button className="btn primary ico" disabled={!draft.trim() || sending} aria-label="Send" title="Send"><Icon name="send" /></button>
         </form>
       </aside>
 

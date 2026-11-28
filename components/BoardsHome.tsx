@@ -7,6 +7,7 @@ import { ago } from "@/lib/ago";
 import { ask } from "./DialogHost";
 import PlannerTabs from "./PlannerTabs";
 import SimpleBar from "./SimpleBar";
+import Icon from "./Icon";
 
 /** All your drawing boards. */
 export default function BoardsHome() {
@@ -58,9 +59,7 @@ export default function BoardsHome() {
         <h1 className="pageTitle">Boards</h1>
         <p className="pageSub">Draw charts and ideas. Drag from a dot and the arrow sticks to the nearest shape.</p>
         <div>
-          <button className="btn primary" onClick={create} disabled={busy}>
-            New board
-          </button>
+          <button className="btn primary ico" onClick={create} disabled={busy} aria-label="New board" title="New board"><Icon name="boardPlus" size={20} /></button>
         </div>
         {error && (
           <p className="error" role="alert">
@@ -80,11 +79,12 @@ export default function BoardsHome() {
               <Link href={`/app/boards/${b.id}`} className="noteCard">
                 <b>{b.title || "Untitled"}</b>
                 <span className="noteSnip">{b.items ? `${b.items} ${b.items === 1 ? "shape" : "shapes"}` : "Empty board"}</span>
-                <small>{ago(b.updated_at)}</small>
+                <small>
+                  {ago(b.updated_at)}
+                  {b.in_drive && " · In Google Drive"}
+                </small>
               </Link>
-              <button className="boardDelete" onClick={() => remove(b)} aria-label={`Delete ${b.title || "Untitled"}`}>
-                ×
-              </button>
+              <button className="boardDelete" onClick={() => remove(b)} aria-label={`Delete ${b.title || "Untitled"}`} title="Delete"><Icon name="trash" size={16} /></button>
             </div>
           ))}
         </div>
