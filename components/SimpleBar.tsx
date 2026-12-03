@@ -10,6 +10,7 @@ import AppTabs from "./AppTabs";
 import LogoMark from "./LogoMark";
 import NotificationBell from "./NotificationBell";
 import Icon from "./Icon";
+import InstallApp from "./InstallApp";
 
 /** Top bar for the Projects pages. Same controls as the personal planner: tabs, theme switch and account menu. */
 export default function SimpleBar() {
@@ -90,7 +91,8 @@ export default function SimpleBar() {
               <button role="menuitem" onClick={() => router.push("/app/connect")}>
               Browser extension
             </button>
-            <a role="menuitem" className="menuLink" href={CONTRIBUTE_URL} target="_blank" rel="noreferrer">
+            <InstallApp onDone={() => setMenu(false)} />
+<a role="menuitem" className="menuLink" href={CONTRIBUTE_URL} target="_blank" rel="noreferrer">
               Contribute ♥
             </a>
             <button role="menuitem" onClick={logout}>

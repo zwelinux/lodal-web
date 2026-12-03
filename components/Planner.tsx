@@ -25,6 +25,7 @@ import MoveDialog from "./MoveDialog";
 import OverdueCard from "./OverdueCard";
 import { completeTask, findOverdue, planRollover, type OverdueItem } from "@/lib/overdue";
 import Icon from "./Icon";
+import InstallApp from "./InstallApp";
 
 const HIDE_DAY_KEY = "lodal.hideForDay";
 /** Subjects hidden for one day, kept on this device. Entries older than yesterday are dropped. */
@@ -461,7 +462,8 @@ function PlannerInner() {
               <button role="menuitem" onClick={() => router.push("/app/connect")}>
                 Browser extension
               </button>
-              <a role="menuitem" className="menuLink" href={CONTRIBUTE_URL} target="_blank" rel="noreferrer">
+              <InstallApp onDone={() => setMenu(false)} />
+<a role="menuitem" className="menuLink" href={CONTRIBUTE_URL} target="_blank" rel="noreferrer">
                 Contribute ♥
               </a>
               <button role="menuitem" onClick={logout}>

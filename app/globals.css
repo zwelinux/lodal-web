@@ -1094,3 +1094,9 @@ h1.noteTitle { overflow-wrap: anywhere; }
 
 /* a signed-in note lines up with the nav, like every other page (a public note stays centred for reading) */
 .noteWrap.inApp { max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
+
+/* install help (iPhone) */
+.installHelp { text-align: left; gap: 10px; }
+.installHelp .dialogHead { display: flex; align-items: center; justify-content: space-between; }
+.installHelp ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.installHelp li svg { vertical-align: -3px; }

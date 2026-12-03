@@ -1,5 +1,6 @@
 import { CONTRIBUTE_URL } from "@/lib/legal";
 import Link from "next/link";
+import InstallApp from "@/components/InstallApp";
 import LogoMark from "@/components/LogoMark";
 import RedirectIfLoggedIn from "@/components/RedirectIfLoggedIn";
 
@@ -58,6 +59,7 @@ export default function Home() {
         </div>
       </section>
       <footer className="landFoot">
+        <InstallApp inMenu={false} className="linkBtn" />
         <Link href="/privacy">Privacy policy</Link>
         <Link href="/terms">Terms of use</Link>
         <a href={CONTRIBUTE_URL} target="_blank" rel="noreferrer">
