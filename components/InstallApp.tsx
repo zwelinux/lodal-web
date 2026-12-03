@@ -4,8 +4,18 @@ import { canPrompt, isInstalled, isIos, promptInstall, subscribe } from "@/lib/p
 import Icon from "./Icon";
 import { tr } from "@/lib/i18n";
 
-/** An "Install app" item for a menu. Hidden when Lodal is already installed or the browser cannot install it. */
-export default function InstallApp({ className, onDone, inMenu = true }: { className?: string; onDone?: () => void; inMenu?: boolean }) {
+const APP_STORE = "https://apps.apple.com/app/id6837676067";
+
+/**
+ * Getting Lodal onto the phone with one tap.
+ *  - Android and computers (Chrome, Edge): the browser's own install box opens at once, and Lodal lands on the Home Screen.
+ *  - iPhone and iPad: Apple does not let a website install itself, so the button opens the real Lodal app in the App Store.
+ *  - Any other browser: a short note on where its "Install" or "Add to Home screen" is.
+ *  - "menu": an "Install app" item in a menu; hidden when it cannot be done or is already done.
+ *  - "button": the big "Download the app" button on the first page. Always there until Lodal is installed:
+ *    one tap installs it on Android, and on an iPhone it shows the three steps.
+ */
+export default function InstallApp({ className, onDone, variant = "menu" }: { className?: string; onDone?: () => void; variant?: "menu" | "button" }) {
   const offer = useSyncExternalStore(subscribe, canPrompt, () => false);
   const [ready, setReady] = useState(false);
   const [help, setHelp] = useState(false);
@@ -14,19 +24,24 @@ export default function InstallApp({ className, onDone, inMenu = true }: { class
     return () => clearTimeout(t);
   }, []);
 
-  if (!ready || isInstalled() || !(offer || isIos())) return null;
+  if (!ready || isInstalled()) return null;
+  if (variant === "menu" && !(offer || isIos())) return null;
+  const ios = isIos();
   return (
     <>
       <button
-        role={inMenu ? "menuitem" : undefined}
+        type="button"
+        role={variant === "menu" ? "menuitem" : undefined}
         className={className}
         onClick={async () => {
           if (offer) await promptInstall();
+          else if (ios) window.location.href = APP_STORE;
           else setHelp(true);
           onDone?.();
         }}
       >
-        {tr("Install app")}
+        {variant === "button" && <Icon name="down" size={20} />}
+        {variant === "button" ? tr("Download the app") : tr("Install app")}
       </button>
       {help && (
         <div className="overlay" onClick={() => setHelp(false)}>
@@ -37,15 +52,7 @@ export default function InstallApp({ className, onDone, inMenu = true }: { class
                 <Icon name="x" />
               </button>
             </div>
-            <ol>
-              <li>{tr("Open this page in")} <b>{tr("Safari")}</b>.</li>
-              <li>
-                {tr("Tap the")} <b>{tr("Share")}</b> {tr("button")} <Icon name="share" size={16} /> {tr("at the bottom of the screen.")}
-              </li>
-              <li>
-                {tr("Choose")} <b>{tr("Add to Home Screen")}</b>{tr(", then")} <b>{tr("Add")}</b>.
-              </li>
-            </ol>
+            <p>{tr("Open your browser menu and choose Install app, or Add to Home screen.")}</p>
             <p className="fine">{tr("Lodal then opens full screen from its own icon, like any other app.")}</p>
           </div>
         </div>

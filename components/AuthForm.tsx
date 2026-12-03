@@ -22,21 +22,6 @@ declare global {
 }
 
 /** A small, quiet picture of a day plan: a few tasks, some ticked. */
-function Illustration() {
-  return (
-    <svg className="authArt" viewBox="0 0 240 120" role="img" aria-label={tr("A simple day plan with tasks being ticked off")}>
-      <rect x="20" y="12" width="200" height="96" rx="14" fill="var(--accent-soft)" />
-      <rect x="36" y="28" width="52" height="8" rx="4" fill="var(--accent)" />
-      {[0, 1, 2].map((i) => (
-        <g key={i} transform={`translate(0 ${i * 22})`}>
-          <circle cx="44" cy="55" r="7" fill={i < 2 ? "var(--accent)" : "none"} stroke="var(--accent)" strokeWidth="1.8" />
-          {i < 2 && <path d="M40.500 55l2.500 2.500 4.500-5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />}
-          <rect x="60" y="51.500" width={[110, 84, 96][i]} height="7" rx="3.500" fill="var(--panel)" />
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 /** The one way in: Continue with Google. There are no passwords, and signing up and logging in are the same step. */
 export default function AuthForm() {
@@ -104,14 +89,7 @@ export default function AuthForm() {
           </Link>
           <LanguageSwitch />
         </div>
-        <Illustration />
-        <h1>{tr("Plan your days, calmly.")}</h1>
-        <p className="fine authLead">{tr("One quiet place for your tasks, projects and notes. Alone or with your team.")}</p>
-        <ul className="authPoints">
-          <li>{tr("Every subject, every day, on one page")}</li>
-          <li>{tr("Share projects and track progress together")}</li>
-          <li>{tr("Write notes and send a link to clients")}</li>
-        </ul>
+        <h1>{tr("Welcome")}</h1>
         {hint && (
           <p className="fine">
             {tr("Use the Google account for")} <b>{hint}</b>.
@@ -132,9 +110,8 @@ export default function AuthForm() {
             {error}
           </p>
         )}
-        <p className="fine center">{tr("No password to remember. New here? Just continue and we set up your account.")}</p>
         <p className="fine center">
-          {tr("By continuing you agree to the")} <Link href="/terms">{tr("Terms")}</Link> {tr("and the")} <Link href="/privacy">{tr("Privacy Policy")}</Link>.
+          {tr("By continuing you agree to the")} <Link href="/terms">{tr("Terms")}</Link> {tr("and the")} <Link href="/privacy">{tr("Privacy Policy")}</Link>{tr(".")}
         </p>
       </div>
     </main>
