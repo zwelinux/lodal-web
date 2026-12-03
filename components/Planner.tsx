@@ -912,6 +912,19 @@ function Cell({ value, onChange, label, today: isToday, past, drag, onDropTask }
   );
 }
 
+/** Press and hold for just over half a second: calls `fire`. Moving the finger (scrolling) or lifting cancels it. */
+function holdToRemove(fire: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = () => clearTimeout(timer);
+  return {
+    onPointerDown: () => { stop(); timer = setTimeout(fire, 600); },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onPointerMove: (e: React.PointerEvent) => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 3) stop(); },
+  };
+}
+
 function DayView({
   day,
   setDay,
@@ -951,7 +964,7 @@ function DayView({
 
       {subjects.map((s) => (
         <section key={s.id} className="card">
-          <h3>{s.name}</h3>
+          <h3 className="holdName" onContextMenu={(e) => e.preventDefault()} {...holdToRemove(() => removeSubject(s))}>{s.name}</h3>
           <TaskList value={cells[key(s.id, day)] ?? ""} onChange={(v) => setCell(s.id, day, v)} label={`${s.name}, ${longDay(day)}`} readOnly={day < t} onMove={(i, text) => onMove({ kind: "task", sid: s.id, date: day, i, text })} />
         </section>
       ))}
@@ -979,19 +992,26 @@ function DayView({
       )}
       {subjects.length === 0 && assigned.length === 0 && <p className="empty">{tr("Add your first subject to begin, for example “Work” or “Family”.")}</p>}
 
-      <button className="btn ico manageBtn" onClick={() => setManage(!manage)} aria-label={manage ? tr("Done editing subjects") : tr("Edit subjects")} title={manage ? tr("Done editing subjects") : tr("Edit subjects")}><Icon name={manage ? "check" : "edit"} /></button>
+      <button className="fab" onClick={() => setManage(true)} aria-label={tr("Edit subjects")} title={tr("Edit subjects")}><Icon name="plus" size={26} /></button>
       {manage && (
-        <div className="card">
-          {subjects.map((s, i) => (
-            <div key={s.id} className="manageRow">
-              <button className="x show" aria-label={`Move ${s.name} up`} disabled={i === 0} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i - 1))}><Icon name="up" size={16} /></button>
-              <button className="x show" aria-label={`Move ${s.name} down`} disabled={i === subjects.length - 1} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i + 1))}><Icon name="down" size={16} /></button>
-              <SubjectName key={s.name} s={s} rename={renameSubject} />
-              <button className="x show" aria-label={`Delete ${s.name}`} title={tr("Delete")} onClick={() => removeSubject(s)}><Icon name="trash" size={16} /></button>
+        <div className="overlay sheetOverlay" onClick={() => setManage(false)}>
+          <div className="moveSheet manageSheet" role="dialog" aria-modal="true" aria-label={tr("Edit subjects")} onClick={(e) => e.stopPropagation()}>
+            <div className="moveHead">
+              <h2>{tr("Edit subjects")}</h2>
+              <button className="iconBtn" aria-label={tr("Close")} title={tr("Close")} onClick={() => setManage(false)}><Icon name="x" /></button>
             </div>
-          ))}
-          <AddSubject onAdd={addSubject} />
-          <HiddenList label="Hidden subjects" items={hiddenSubjects} onRestore={restoreSubject} onDelete={(it) => purgeSubject(it as Subject)} />
+            <AddSubject onAdd={addSubject} />
+            {subjects.map((s, i) => (
+              <div key={s.id} className="manageRow">
+                <button className="x show" aria-label={`Move ${s.name} up`} disabled={i === 0} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i - 1))}><Icon name="up" size={16} /></button>
+                <button className="x show" aria-label={`Move ${s.name} down`} disabled={i === subjects.length - 1} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i + 1))}><Icon name="down" size={16} /></button>
+                <SubjectName key={s.name} s={s} rename={renameSubject} />
+                <button className="x show" aria-label={`Delete ${s.name}`} title={tr("Delete")} onClick={() => removeSubject(s)}><Icon name="trash" size={16} /></button>
+              </div>
+            ))}
+            <HiddenList label="Hidden subjects" items={hiddenSubjects} onRestore={restoreSubject} onDelete={(it) => purgeSubject(it as Subject)} />
+            <p className="holdTip">{tr("Tip: press and hold a subject name to remove it.")}</p>
+          </div>
         </div>
       )}
     </main>

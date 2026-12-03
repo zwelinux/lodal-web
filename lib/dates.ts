@@ -1,4 +1,4 @@
-import { tr } from "./i18n";
+import { getLang, tr } from "./i18n";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -41,9 +41,12 @@ export function rangeLabel(days: string[]): string {
 
 export function longDay(iso: string): string {
   const t = today();
-  const base = `${weekdayShort(iso)} ${dayNum(iso)} ${monthShort(iso)}`;
-  if (iso === t) return `${tr("Today")}, ${base}`;
-  if (iso === addDays(t, 1)) return `${tr("Tomorrow")}, ${base}`;
-  if (iso === addDays(t, -1)) return `${tr("Yesterday")}, ${base}`;
+  const date = `${dayNum(iso)} ${monthShort(iso)}`;
+  const base = `${weekdayShort(iso)} ${date}`;
+  // Myanmar weekday names are long ("ကြာသပတေး"), so beside "Today" the date alone is enough.
+  const short = getLang() === "my" ? date : base;
+  if (iso === t) return `${tr("Today")}, ${short}`;
+  if (iso === addDays(t, 1)) return `${tr("Tomorrow")}, ${short}`;
+  if (iso === addDays(t, -1)) return `${tr("Yesterday")}, ${short}`;
   return base;
 }

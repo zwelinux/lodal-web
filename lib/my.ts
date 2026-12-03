@@ -293,6 +293,7 @@ export const MY: Record<string, string> = {
  "Copy link": "လင့်ခ်ကူးရန်",
  "Copied": "ကူးပြီး",
  "Copy": "ကူးရန်",
+ "Tip: press and hold a subject name to remove it.": "ခေါင်းစဉ်ကို ဖြုတ်လိုပါက အမည်ကို ဖိထားပါ။",
  "Edit subjects": "ခေါင်းစဉ်များ ပြင်ရန်",
  "Done editing subjects": "ခေါင်းစဉ်ပြင်ဆင်မှု ပြီးပါပြီ",
  "Add a task": "လုပ်စရာထည့်ရန်",
