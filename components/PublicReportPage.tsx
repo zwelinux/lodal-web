@@ -10,6 +10,7 @@ import DateNav from "./DateNav";
 import LogoMark from "./LogoMark";
 import ProjectBoard from "./ProjectBoard";
 import ViewToggle from "./ViewToggle";
+import { tr } from "@/lib/i18n";
 
 const noop = () => {};
 
@@ -51,20 +52,20 @@ export default function PublicReportPage() {
   return (
     <div className={`app ${view === "week" ? "" : "narrow"}`}>
       <header className="reportTop">
-        <Link href="/" className="logo" aria-label="Lodal">
+        <Link href="/" className="logo" aria-label={tr("Lodal")}>
           <LogoMark />
-          <span>Lodal</span>
+          <span>{tr("Lodal")}</span>
         </Link>
-        <span className="reportTag">Read-only</span>
+        <span className="reportTag">{tr("Read-only")}</span>
       </header>
       <main className="projWrap">
         {error && (
           <div className="reportCard">
-            <h1>Not available</h1>
+            <h1>{tr("Not available")}</h1>
             <p className="fine">{error}</p>
           </div>
         )}
-        {!report && !error && <p className="fine">Loading…</p>}
+        {!report && !error && <p className="fine">{tr("Loading…")}</p>}
         {report && data && (
           <>
             <section className="hero2 reportHero">
@@ -82,11 +83,11 @@ export default function PublicReportPage() {
                   />
                 </div>
                 <p className="reportMeta">
-                  <b>{report.percent}%</b> of the project done · {report.done} of {report.total} tasks · updated {ago(report.updated_at)}
+                  <b>{report.percent}%</b> {tr("of the project done ·")} {report.done} {tr("of")} {report.total} {tr("tasks · updated")} {ago(report.updated_at)}
                 </p>
               </div>
               {dayTotal > 0 && (
-                <div className="ringBox" role="progressbar" aria-valuemin={0} aria-valuemax={dayTotal} aria-valuenow={dayDone} aria-label="Tasks done on this day">
+                <div className="ringBox" role="progressbar" aria-valuemin={0} aria-valuemax={dayTotal} aria-valuenow={dayDone} aria-label={tr("Tasks done on this day")}>
                   <svg viewBox="0 0 110 110" width="84" height="84" aria-hidden="true">
                     <circle cx="55" cy="55" r="46" fill="none" stroke="var(--line)" strokeWidth="11" />
                     <circle
@@ -105,7 +106,7 @@ export default function PublicReportPage() {
                   </svg>
                   <span className="ringNum">{Math.round((dayDone / dayTotal) * 100)}%</span>
                   <p className="ringCap">
-                    {dayDone} of {dayTotal} done
+                    {dayDone} {tr("of")} {dayTotal} {tr("done")}
                   </p>
                 </div>
               )}
@@ -144,7 +145,7 @@ export default function PublicReportPage() {
             </section>
 
             <p className="reportBanner">
-              Made with <Link href="/">Lodal</Link>, a simple planner for you and your team.
+              {tr("Made with")} <Link href="/">{tr("Lodal")}</Link>{tr(", a simple planner for you and your team.")}
             </p>
           </>
         )}

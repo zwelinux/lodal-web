@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { tr } from "@/lib/i18n";
 
 type Ask = { kind: "confirm"; text: string; label?: string; resolve: (ok: boolean) => void } | { kind: "prompt"; text: string; hint?: string; value?: string; resolve: (v: string | null) => void };
 type Listener = (a: Ask) => void;
@@ -81,7 +82,7 @@ export default function DialogHost() {
         {!isConfirm && <input value={text} onChange={(e) => setText(e.target.value)} placeholder={cur.hint} aria-label={title} />}
         <div className="askActions">
           <button type="button" className="btn big" onClick={() => close(isConfirm ? false : null)}>
-            Cancel
+            {tr("Cancel")}
           </button>
           <button type="submit" className={`btn big primary ${bad ? "dangerBtn" : ""}`}>
             {label}

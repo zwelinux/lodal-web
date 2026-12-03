@@ -4,6 +4,7 @@ import { api, type NoteDetail, type NoteVersionItem } from "@/lib/api";
 import { ago } from "@/lib/ago";
 import { ask } from "./DialogHost";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 /** Earlier versions of a note. Look at one, and bring it back if you want it. */
 export default function NoteHistory({ noteId, onClose, onRestored }: { noteId: number; onClose: () => void; onRestored: (n: NoteDetail) => void }) {
@@ -54,8 +55,8 @@ export default function NoteHistory({ noteId, onClose, onRestored }: { noteId: n
     <div className="overlay" onClick={onClose}>
       <div className="dialog wide historyBox" role="dialog" aria-modal="true" aria-labelledby="histTitle" onClick={(e) => e.stopPropagation()}>
         <div className="dialogHead">
-          <h2 id="histTitle">{picked ? "Earlier version" : "History"}</h2>
-          <button className="iconBtn" aria-label="Close" title="Close" onClick={onClose}><Icon name="x" /></button>
+          <h2 id="histTitle">{picked ? tr("Earlier version") : tr("History")}</h2>
+          <button className="iconBtn" aria-label={tr("Close")} title={tr("Close")} onClick={onClose}><Icon name="x" /></button>
         </div>
         {err && (
           <p className="error" role="alert">
@@ -64,16 +65,16 @@ export default function NoteHistory({ noteId, onClose, onRestored }: { noteId: n
         )}
         {!picked && (
           <>
-            <p className="fine">Lodal keeps earlier versions of this note. Pick one to look at it.</p>
-            {!items && !err && <p className="fine">Loading…</p>}
-            {items && items.length === 0 && <p className="fine">No earlier versions yet.</p>}
+            <p className="fine">{tr("Lodal keeps earlier versions of this note. Pick one to look at it.")}</p>
+            {!items && !err && <p className="fine">{tr("Loading…")}</p>}
+            {items && items.length === 0 && <p className="fine">{tr("No earlier versions yet.")}</p>}
             <ul className="historyList">
               {items?.map((v, i) => (
                 <li key={v.id}>
                   <button onClick={() => open(v)}>
                     <b>
                       {ago(v.saved_at)}
-                      {i === 0 && <span className="historyNow"> · latest</span>}
+                      {i === 0 && <span className="historyNow"> {tr("· latest")}</span>}
                     </b>
                     <small>{v.saved_by ? `by ${v.saved_by}` : ""}</small>
                     <span className="historySnip">{v.snippet || v.title || "Empty"}</span>
@@ -86,7 +87,7 @@ export default function NoteHistory({ noteId, onClose, onRestored }: { noteId: n
         {picked && (
           <>
             <p className="fine">
-              Saved {ago(picked.saved_at)}
+              {tr("Saved")} {ago(picked.saved_at)}
               {picked.saved_by ? ` by ${picked.saved_by}` : ""}
             </p>
             <div className="historyView">
@@ -94,9 +95,9 @@ export default function NoteHistory({ noteId, onClose, onRestored }: { noteId: n
               <pre>{picked.body || "(empty)"}</pre>
             </div>
             <div className="historyActions">
-              <button className="btn ico" onClick={() => setPicked(null)} aria-label="Back" title="Back"><Icon name="back" /></button>
+              <button className="btn ico" onClick={() => setPicked(null)} aria-label={tr("Back")} title={tr("Back")}><Icon name="back" /></button>
               <button className="btn primary" onClick={restore} disabled={busy}>
-                Bring back this version
+                {tr("Bring back this version")}
               </button>
             </div>
           </>

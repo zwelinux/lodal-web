@@ -8,6 +8,7 @@ import ReportDialog from "./ReportDialog";
 import SimpleBar from "./SimpleBar";
 import CityScene, { scenePos } from "./CityScene";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 function ago(iso: string): string {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -178,10 +179,10 @@ export default function PulseHome() {
     <div className="app narrow">
       <SimpleBar />
       <main className="projWrap pulsePage">
-        <h1 className="pageTitle">Pulse</h1>
+        <h1 className="pageTitle">{tr("Pulse")}</h1>
 
         {friends && (friends.incoming.length > 0 || friends.friends.length > 0) && (
-          <section className="friendsTop" aria-label="Friends">
+          <section className="friendsTop" aria-label={tr("Friends")}>
             {friends.incoming.length > 0 && (
               <div className="friendChips requests">
                 {friends.incoming.map((r) => (
@@ -190,7 +191,7 @@ export default function PulseHome() {
                       {r.nickname.slice(0, 1).toUpperCase()}
                     </span>
                     <span className="friendName">🤝 {r.nickname}</span>
-                    <span className="friendBadge">request</span>
+                    <span className="friendBadge">{tr("request")}</span>
                   </button>
                 ))}
               </div>
@@ -198,7 +199,7 @@ export default function PulseHome() {
             {friends.friends.length > 0 && (
               <>
                 <h2 className="pulseH">
-                  Friends <span className="friendCount">{friends.friends.filter((f) => f.active).length} online</span>
+                  {tr("Friends")} <span className="friendCount">{friends.friends.filter((f) => f.active).length} {tr("online")}</span>
                 </h2>
                 <div className="friendChips">
                   {friends.friends.map((f) => (
@@ -223,17 +224,17 @@ export default function PulseHome() {
           </p>
         )}
 
-        <section className="mapCard" aria-label="Who is here now" ref={mapRef}>
+        <section className="mapCard" aria-label={tr("Who is here now")} ref={mapRef}>
           <div className="mapHead">
             <p className="mapCount">
-              <span className="liveDot on" /> <b>{data ? data.active_now : "–"}</b> active now <span className="mapOf">out of {data ? data.total_users : "–"} users</span>
+              <span className="liveDot on" /> <b>{data ? data.active_now : "–"}</b> {tr("active now")} <span className="mapOf">{tr("out of")} {data ? data.total_users : "–"} {tr("users")}</span>
             </p>
           </div>
           <div className="mapWrap">
             {data && <CityScene lights={data.lights} selected={selected} onSelect={setSelected} />}
             {sel && pos && (
               <div className={`mapCardPop ${side} ${below ? "below" : ""}`} style={pos} role="dialog" aria-label={`${sel.nickname}, profile`}>
-                <button className="x show" aria-label="Close" title="Close" onClick={() => setSelected(null)}><Icon name="x" /></button>
+                <button className="x show" aria-label={tr("Close")} title={tr("Close")} onClick={() => setSelected(null)}><Icon name="x" /></button>
                 <div className="profHead">
                   <span className="avatar big" style={{ background: `hsl(${((sel.user ?? 0) * 67) % 360} 55% 48%)` }} aria-hidden="true">
                     {(sel.nickname ?? "?").slice(0, 1).toUpperCase()}
@@ -242,44 +243,44 @@ export default function PulseHome() {
                     <b>{sel.mine ? `${sel.nickname} (you)` : sel.nickname}</b>
                     {sel.active ? (
                       <span className="status on">
-                        <i className="liveDot on" /> Active · planning now
+                        <i className="liveDot on" /> {tr("Active · planning now")}
                       </span>
                     ) : (
-                      <span className="status">{sel.last_seen ? `Was here ${ago(sel.last_seen)}` : "Away"}</span>
+                      <span className="status">{sel.last_seen ? `Was here ${ago(sel.last_seen)}` : tr("Away")}</span>
                     )}
                   </div>
                 </div>
                 {!sel.mine && sel.user !== undefined && (
                   <div className="profActions">
-                    <button className={`checkBtn ${sel.checked ? "on" : ""}`} disabled={sel.checked} onClick={() => checkPulse(sel.user as number)} title={sel.checked ? "Checked" : "Check pulse: let them know you saw they are here"} aria-label={sel.checked ? "Checked" : "Check pulse"}><Icon name={sel.checked ? "check" : "heart"} /></button>
+                    <button className={`checkBtn ${sel.checked ? "on" : ""}`} disabled={sel.checked} onClick={() => checkPulse(sel.user as number)} title={sel.checked ? tr("Checked") : "Check pulse: let them know you saw they are here"} aria-label={sel.checked ? tr("Checked") : tr("Check pulse")}><Icon name={sel.checked ? "check" : "heart"} /></button>
                     {sel.relation === "friend" ? (
-                      <button className="checkBtn on" onClick={() => setChatWith({ user: sel.user as number, nickname: sel.nickname as string })} aria-label="Message" title="Message"><Icon name="chat" /></button>
+                      <button className="checkBtn on" onClick={() => setChatWith({ user: sel.user as number, nickname: sel.nickname as string })} aria-label={tr("Message")} title={tr("Message")}><Icon name="chat" /></button>
                     ) : sel.relation === "requested" ? (
-                      <button className="checkBtn" disabled aria-label="Request sent" title="Request sent"><Icon name="clock" /></button>
+                      <button className="checkBtn" disabled aria-label={tr("Request sent")} title={tr("Request sent")}><Icon name="clock" /></button>
                     ) : sel.relation === "incoming" ? (
                       <>
-                        <button className="checkBtn on" onClick={() => addFriend(sel.user as number)} aria-label="Accept friend" title="Accept friend"><Icon name="check" /></button>
+                        <button className="checkBtn on" onClick={() => addFriend(sel.user as number)} aria-label={tr("Accept friend")} title={tr("Accept friend")}><Icon name="check" /></button>
                         {sel.request_id ? (
-                          <button className="checkBtn" onClick={() => answer(sel.request_id as number, false)} aria-label="Decline" title="Decline"><Icon name="x" /></button>
+                          <button className="checkBtn" onClick={() => answer(sel.request_id as number, false)} aria-label={tr("Decline")} title={tr("Decline")}><Icon name="x" /></button>
                         ) : null}
                       </>
                     ) : (
-                      <button className="checkBtn" onClick={() => addFriend(sel.user as number)} aria-label="Add friend" title="Add friend"><Icon name="userPlus" /></button>
+                      <button className="checkBtn" onClick={() => addFriend(sel.user as number)} aria-label={tr("Add friend")} title={tr("Add friend")}><Icon name="userPlus" /></button>
                     )}
                   </div>
                 )}
-                <h3 className="actTitle">Recent activity</h3>
+                <h3 className="actTitle">{tr("Recent activity")}</h3>
                 {sel.events && sel.events.length > 0 ? (
                   <ul className="actList">
                     {sel.events.map((e) => (
                       <li key={e.id}>
                         <span className="actText">
-                          Finished a task <small>{ago(e.created_at)}</small>
+                          {tr("Finished a task")} <small>{ago(e.created_at)}</small>
                         </span>
                         {sel.mine ? (
                           <span className="clapCount">👏 {e.claps}</span>
                         ) : (
-                          <button className={`clapBtn ${e.clapped ? "on" : ""} ${popped ? "pop" : ""}`} disabled={e.clapped} onClick={() => clap(e.id)} aria-label={e.clapped ? "You clapped" : `Clap for ${sel.nickname}`}>
+                          <button className={`clapBtn ${e.clapped ? "on" : ""} ${popped ? "pop" : ""}`} disabled={e.clapped} onClick={() => clap(e.id)} aria-label={e.clapped ? tr("You clapped") : `Clap for ${sel.nickname}`}>
                             👏 {e.claps > 0 ? e.claps : ""}
                           </button>
                         )}
@@ -287,31 +288,31 @@ export default function PulseHome() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="actEmpty">Nothing finished yet today.</p>
+                  <p className="actEmpty">{tr("Nothing finished yet today.")}</p>
                 )}
                 {!sel.mine && sel.user !== undefined && (
                   <p className="profFoot">
-                    <button className="btn ico small" onClick={() => setReport({ user: sel.user as number, nickname: sel.nickname as string })} aria-label="Report" title="Report"><Icon name="flag" size={16} /></button>
-                    <button className="btn ico small" onClick={() => blockUser(sel.user as number, sel.nickname as string)} aria-label="Block" title="Block"><Icon name="ban" size={16} /></button>
+                    <button className="btn ico small" onClick={() => setReport({ user: sel.user as number, nickname: sel.nickname as string })} aria-label={tr("Report")} title={tr("Report")}><Icon name="flag" size={16} /></button>
+                    <button className="btn ico small" onClick={() => blockUser(sel.user as number, sel.nickname as string)} aria-label={tr("Block")} title={tr("Block")}><Icon name="ban" size={16} /></button>
                   </p>
                 )}
               </div>
             )}
           </div>
-          <p className="mapHint">Each lit window is a person working right now. Tap a glowing window to see what they did.</p>
+          <p className="mapHint">{tr("Each lit window is a person working right now. Tap a glowing window to see what they did.")}</p>
         </section>
 
         {data && (
           <section className="pulseJoin">
             {data.me.visible ? (
               <p>
-                You show up as <b>{data.me.nickname}</b>. Others can send you a 👏.{" "}
-                <button className="btn ico small" disabled={busy} onClick={() => setVisible(false)} aria-label="Hide me" title="Hide me"><Icon name="eyeOff" size={16} /></button>
+                {tr("You show up as")} <b>{data.me.nickname}</b>{tr(". Others can send you a 👏.")}{" "}
+                <button className="btn ico small" disabled={busy} onClick={() => setVisible(false)} aria-label={tr("Hide me")} title={tr("Hide me")}><Icon name="eyeOff" size={16} /></button>
               </p>
             ) : (
               <>
                 <p>
-                  <b>Want to be seen?</b> Pick a nickname (not your email or real name) and others can tap your window and cheer you on. Without one, you are an anonymous lit window.
+                  <b>{tr("Want to be seen?")}</b> {tr("Pick a nickname (not your email or real name) and others can tap your window and cheer you on. Without one, you are an anonymous lit window.")}
                 </p>
                 <form
                   className="inviteForm"
@@ -320,8 +321,8 @@ export default function PulseHome() {
                     setVisible(true);
                   }}
                 >
-                  <input value={nick} onChange={(e) => setNick(e.target.value)} placeholder="Nickname, e.g. Mia" aria-label="Nickname" maxLength={20} required />
-                  <button className="btn primary ico" disabled={busy} aria-label="Show me" title="Show me"><Icon name="eye" /></button>
+                  <input value={nick} onChange={(e) => setNick(e.target.value)} placeholder={tr("Nickname, e.g. Mia")} aria-label={tr("Nickname")} maxLength={20} required />
+                  <button className="btn primary ico" disabled={busy} aria-label={tr("Show me")} title={tr("Show me")}><Icon name="eye" /></button>
                 </form>
               </>
             )}
@@ -330,13 +331,13 @@ export default function PulseHome() {
 
         {blocked.length > 0 && (
           <details className="blockedBox">
-            <summary>Blocked people ({blocked.length})</summary>
+            <summary>{tr("Blocked people (")}{blocked.length})</summary>
             <ul className="friendList">
               {blocked.map((b) => (
                 <li key={b.user}>
                   <span className="friendName">{b.nickname}</span>
                   <button className="btn" onClick={() => unblockUser(b.user)}>
-                    Unblock
+                    {tr("Unblock")}
                   </button>
                 </li>
               ))}

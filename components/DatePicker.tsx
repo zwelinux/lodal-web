@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addDays, fromISO, toISO, today, weekStart } from "@/lib/dates";
 import { useDismiss } from "@/lib/useDismiss";
+import { tr } from "@/lib/i18n";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -63,7 +64,7 @@ export default function DatePicker({ value, onChange, label }: { value: string; 
 
   return (
     <div className="menuWrap datePickWrap" ref={root}>
-      <button className="datePick" onClick={toggle} aria-haspopup="dialog" aria-expanded={open} title="Pick a date">
+      <button className="datePick" onClick={toggle} aria-haspopup="dialog" aria-expanded={open} title={tr("Pick a date")}>
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
           <rect x="3" y="4.5" width="14" height="12.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
           <path d="M3 8.5h14M7 2.8v3.2M13 2.8v3.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -72,15 +73,15 @@ export default function DatePicker({ value, onChange, label }: { value: string; 
         <i aria-hidden="true">▾</i>
       </button>
       {open && (
-        <div className="calendar" role="dialog" aria-label="Choose a date" onKeyDown={onKey}>
+        <div className="calendar" role="dialog" aria-label={tr("Choose a date")} onKeyDown={onKey}>
           <div className="calHead">
-            <button className="calNav" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
+            <button className="calNav" aria-label={tr("Previous month")} onClick={() => setMonth(shiftMonth(month, -1))}>
               ‹
             </button>
             <b aria-live="polite">
               {MONTHS[d0.getMonth()]} {d0.getFullYear()}
             </b>
-            <button className="calNav" aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}>
+            <button className="calNav" aria-label={tr("Next month")} onClick={() => setMonth(shiftMonth(month, 1))}>
               ›
             </button>
           </div>
@@ -109,7 +110,7 @@ export default function DatePicker({ value, onChange, label }: { value: string; 
           </div>
           <div className="calFoot">
             <button className="linkBtn" onClick={() => pick(t)}>
-              Today
+              {tr("Today")}
             </button>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { parseTasks, serializeTasks, TASK_MIME, type DragPayload, type Task } from "@/lib/tasks";
 import AutoTextarea from "./AutoTextarea";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 /** One task per line. Tap the circle to mark a task done. Press Enter for the next task. */
 export default function TaskList({ value, onChange, label, readOnly = false, drag, onMove }: { value: string; onChange: (v: string) => void; label: string; readOnly?: boolean; drag?: { sid: number; date: string }; onMove?: (i: number, text: string) => void }) {
@@ -39,7 +40,7 @@ export default function TaskList({ value, onChange, label, readOnly = false, dra
             type="button"
             role="checkbox"
             aria-checked={t.done}
-            aria-label={t.done ? "Mark as not done" : "Mark as done"}
+            aria-label={t.done ? tr("Mark as not done") : tr("Mark as done")}
             className="tick"
             onClick={() => toggle(i)}
           >
@@ -55,7 +56,7 @@ export default function TaskList({ value, onChange, label, readOnly = false, dra
             <span
               className="grip"
               draggable
-              title="Drag to another day"
+              title={tr("Drag to another day")}
               aria-hidden="true"
               onDragStart={(e) => {
                 const payload: DragPayload = { sid: drag.sid, date: drag.date, i, text: t.text };
@@ -95,7 +96,7 @@ export default function TaskList({ value, onChange, label, readOnly = false, dra
             onBlur={() => !readOnly && !t.text.trim() && remove(i)}
           />
           {onMove && !t.done && t.text.trim() && (
-            <button type="button" className="taskMove" onClick={() => onMove(i, t.text)} aria-label={`Move "${t.text}" to another day`} title="Move to another day">
+            <button type="button" className="taskMove" onClick={() => onMove(i, t.text)} aria-label={`Move "${t.text}" to another day`} title={tr("Move to another day")}>
               <Icon name="right" size={16} />
             </button>
           )}
@@ -108,7 +109,7 @@ export default function TaskList({ value, onChange, label, readOnly = false, dra
         <input
           className="draft"
           value={draft}
-          placeholder={tasks.length ? "Add another task" : "Add a task"}
+          placeholder={tasks.length ? tr("Add another task") : tr("Add a task")}
           aria-label={`${label}, add a task`}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addDraft())}

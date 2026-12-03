@@ -12,7 +12,7 @@
   --danger: #b3412f;
   --radius: 12px;
   color-scheme: light;
-  --font: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font: var(--font-jetbrains), var(--font-myanmar), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -1100,3 +1100,15 @@ h1.noteTitle { overflow-wrap: anywhere; }
 .installHelp .dialogHead { display: flex; align-items: center; justify-content: space-between; }
 .installHelp ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
 .installHelp li svg { vertical-align: -3px; }
+
+/* language switch, and room for Myanmar letters, whose marks sit above and below the line */
+.langSwitch { flex: none; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); font-size: 13px; font-weight: 600; cursor: pointer; }
+.landTopRight { display: flex; align-items: center; gap: 10px; }
+.authTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.heroMy { display: block; margin-top: 10px; font-size: .86em; line-height: 1.5; }
+html[lang="my"] body { line-height: 1.75; }
+html[lang="my"] h1, html[lang="my"] h2, html[lang="my"] h3 { line-height: 1.5; }
+html[lang="my"] .hero h1 { line-height: 1.2; }
+html[lang="my"] .heroMy { line-height: 1.5; }
+html[lang="my"] button, html[lang="my"] .btn, html[lang="my"] .menu button { line-height: 1.6; }
+.hero h1 { margin-bottom: 28px; }

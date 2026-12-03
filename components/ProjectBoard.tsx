@@ -5,6 +5,7 @@ import { addDays, dayNum, monthShort, today, weekdayShort } from "@/lib/dates";
 import { useSubjectDnd } from "@/lib/useSubjectDnd";
 import { useIsPhone } from "@/lib/useIsPhone";
 import AutoTextarea from "./AutoTextarea";
+import { tr } from "@/lib/i18n";
 
 const TICKET_MIME = "application/x-lodal-ticket";
 const hue = (id: number) => `hsl(${(id * 67 + 140) % 360} 50% 52%)`;
@@ -89,7 +90,7 @@ export default function ProjectBoard(p: Props) {
               </>
             ) : (
               <>
-                <b>{d === t ? "Today" : d === addDays(t, 1) ? "Tomorrow" : d === addDays(t, -1) ? "Yesterday" : weekdayShort(d)}</b>
+                <b>{d === t ? tr("Today") : d === addDays(t, 1) ? tr("Tomorrow") : d === addDays(t, -1) ? tr("Yesterday") : weekdayShort(d)}</b>
                 <span>
                   {dayNum(d)} {monthShort(d)}
                 </span>
@@ -101,7 +102,7 @@ export default function ProjectBoard(p: Props) {
           <div key={s.id} {...(ro ? {} : dnd.row(s.id))} style={{ display: "contents", "--sc": subjColor(i) } as React.CSSProperties}>
             <div className={`gSubj ${ro ? "" : dnd.cls(s.id)}`}>
               {!ro && (
-                <button className="subjGrip" aria-label={`Move ${s.name}. Drag it, or press the up or down arrow key.`} title="Drag to reorder" {...dnd.handle(s.id)}>
+                <button className="subjGrip" aria-label={`Move ${s.name}. Drag it, or press the up or down arrow key.`} title={tr("Drag to reorder")} {...dnd.handle(s.id)}>
                   ⋮⋮
                 </button>
               )}
@@ -127,7 +128,7 @@ function SubjName({ s, onRename }: { s: ProjectSubject; onRename: (id: number, n
     <AutoTextarea
       className="subjName"
       value={v}
-      aria-label="Subject name"
+      aria-label={tr("Subject name")}
       onChange={(e) => setV(e.target.value.replace(/\n/g, " "))}
       onBlur={() => (v.trim() ? v.trim() !== s.name && onRename(s.id, v.trim()) : setV(s.name))}
       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
@@ -209,7 +210,7 @@ function TicketCell({
               ref={draftRef}
               className="draft"
               value={draft}
-              placeholder={tickets.length ? "Add another task" : "Add a task"}
+              placeholder={tickets.length ? tr("Add another task") : tr("Add a task")}
               aria-label={`${label}, add a task`}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addDraft())}
@@ -232,10 +233,10 @@ function TicketItem({ ro, t, who, members, past, label, onUpdate, onDelete }: { 
         type="button"
         role="checkbox"
         aria-checked={t.done}
-        aria-label={t.done ? "Mark as not done" : "Mark as done"}
+        aria-label={t.done ? tr("Mark as not done") : tr("Mark as done")}
         className="tick"
         disabled={locked}
-        title={locked ? "Only the person it is given to, or an owner, can tick this" : undefined}
+        title={locked ? tr("Only the person it is given to, or an owner, can tick this") : undefined}
         onClick={() => onUpdate(t, { done: !t.done })}
       >
         <span>
@@ -250,7 +251,7 @@ function TicketItem({ ro, t, who, members, past, label, onUpdate, onDelete }: { 
         <span
           className="grip"
           draggable
-          title="Drag to another day or subject"
+          title={tr("Drag to another day or subject")}
           aria-hidden="true"
           onDragStart={(e) => {
             e.dataTransfer.setData(TICKET_MIME, String(t.id));
@@ -282,7 +283,7 @@ function TicketItem({ ro, t, who, members, past, label, onUpdate, onDelete }: { 
         }}
       />
       {!ro && (
-      <label className="assignee" title={who ? `Assigned to ${who.name}` : "Nobody yet. Click to assign."}>
+      <label className="assignee" title={who ? `Assigned to ${who.name}` : tr("Nobody yet. Click to assign.")}>
         {who ? (
           <span className="avatar" style={{ background: hue(who.user_id) }} aria-hidden="true">
             {who.name.slice(0, 1).toUpperCase()}
@@ -292,8 +293,8 @@ function TicketItem({ ro, t, who, members, past, label, onUpdate, onDelete }: { 
             +
           </span>
         )}
-        <select value={t.assignee ?? ""} disabled={past || locked} aria-label="Assigned to" onChange={(e) => onUpdate(t, { assignee: e.target.value ? Number(e.target.value) : null })}>
-          <option value="">Nobody yet</option>
+        <select value={t.assignee ?? ""} disabled={past || locked} aria-label={tr("Assigned to")} onChange={(e) => onUpdate(t, { assignee: e.target.value ? Number(e.target.value) : null })}>
+          <option value="">{tr("Nobody yet")}</option>
           {members.map((m) => (
             <option key={m.user_id} value={m.user_id}>
               {m.name}
@@ -303,7 +304,7 @@ function TicketItem({ ro, t, who, members, past, label, onUpdate, onDelete }: { 
       </label>
       )}
       {!past && !locked && (
-        <button className="x" aria-label="Delete ticket" onClick={() => onDelete(t)}>
+        <button className="x" aria-label={tr("Delete ticket")} onClick={() => onDelete(t)}>
           ×
         </button>
       )}

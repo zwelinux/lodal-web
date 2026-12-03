@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { addDays, dayNum, fromISO, longDay, monthShort, toISO, today, weekdayShort } from "@/lib/dates";
 import type { OverdueItem } from "@/lib/overdue";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 const firstOfMonth = (iso: string) => iso.slice(0, 8) + "01";
 
@@ -17,9 +18,9 @@ export default function MoveDialog({ item, onPick, onClose }: { item: OverdueIte
   }, [onClose]);
 
   const quick = [
-    { label: "Today", date: t },
-    { label: "Tomorrow", date: addDays(t, 1) },
-    { label: "In a week", date: addDays(t, 7) },
+    { label: tr("Today"), date: t },
+    { label: tr("Tomorrow"), date: addDays(t, 1) },
+    { label: tr("In a week"), date: addDays(t, 7) },
   ];
   const first = fromISO(month);
   const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -28,13 +29,13 @@ export default function MoveDialog({ item, onPick, onClose }: { item: OverdueIte
 
   return (
     <div className="overlay sheetOverlay" onClick={onClose}>
-      <div className="moveSheet" role="dialog" aria-modal="true" aria-label="Move to another day" onClick={(e) => e.stopPropagation()}>
+      <div className="moveSheet" role="dialog" aria-modal="true" aria-label={tr("Move to another day")} onClick={(e) => e.stopPropagation()}>
         <div className="moveHead">
           <div>
-            <h2>Move to</h2>
+            <h2>{tr("Move to")}</h2>
             <p>{item.text}</p>
           </div>
-          <button className="iconBtn" aria-label="Close" title="Close" onClick={onClose}>
+          <button className="iconBtn" aria-label={tr("Close")} title={tr("Close")} onClick={onClose}>
             <Icon name="x" />
           </button>
         </div>
@@ -49,11 +50,11 @@ export default function MoveDialog({ item, onPick, onClose }: { item: OverdueIte
           ))}
         </div>
         <div className="moveMonth">
-          <button className="iconBtn" onClick={() => shift(-1)} disabled={month <= t} aria-label="Previous month" title="Previous month">
+          <button className="iconBtn" onClick={() => shift(-1)} disabled={month <= t} aria-label={tr("Previous month")} title={tr("Previous month")}>
             <Icon name="left" />
           </button>
           <b>{first.toLocaleDateString("en", { month: "long", year: "numeric" })}</b>
-          <button className="iconBtn" onClick={() => shift(1)} aria-label="Next month" title="Next month">
+          <button className="iconBtn" onClick={() => shift(1)} aria-label={tr("Next month")} title={tr("Next month")}>
             <Icon name="right" />
           </button>
         </div>

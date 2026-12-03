@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { canPrompt, isInstalled, isIos, promptInstall, subscribe } from "@/lib/pwa";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 /** An "Install app" item for a menu. Hidden when Lodal is already installed or the browser cannot install it. */
 export default function InstallApp({ className, onDone, inMenu = true }: { className?: string; onDone?: () => void; inMenu?: boolean }) {
@@ -25,27 +26,27 @@ export default function InstallApp({ className, onDone, inMenu = true }: { class
           onDone?.();
         }}
       >
-        Install app
+        {tr("Install app")}
       </button>
       {help && (
         <div className="overlay" onClick={() => setHelp(false)}>
-          <div className="dialog installHelp" role="dialog" aria-modal="true" aria-label="Install Lodal" onClick={(e) => e.stopPropagation()}>
+          <div className="dialog installHelp" role="dialog" aria-modal="true" aria-label={tr("Install Lodal")} onClick={(e) => e.stopPropagation()}>
             <div className="dialogHead">
-              <h2>Install Lodal</h2>
-              <button className="iconBtn" aria-label="Close" title="Close" onClick={() => setHelp(false)}>
+              <h2>{tr("Install Lodal")}</h2>
+              <button className="iconBtn" aria-label={tr("Close")} title={tr("Close")} onClick={() => setHelp(false)}>
                 <Icon name="x" />
               </button>
             </div>
             <ol>
-              <li>Open this page in <b>Safari</b>.</li>
+              <li>{tr("Open this page in")} <b>{tr("Safari")}</b>.</li>
               <li>
-                Tap the <b>Share</b> button <Icon name="share" size={16} /> at the bottom of the screen.
+                {tr("Tap the")} <b>{tr("Share")}</b> {tr("button")} <Icon name="share" size={16} /> {tr("at the bottom of the screen.")}
               </li>
               <li>
-                Choose <b>Add to Home Screen</b>, then <b>Add</b>.
+                {tr("Choose")} <b>{tr("Add to Home Screen")}</b>{tr(", then")} <b>{tr("Add")}</b>.
               </li>
             </ol>
-            <p className="fine">Lodal then opens full screen from its own icon, like any other app.</p>
+            <p className="fine">{tr("Lodal then opens full screen from its own icon, like any other app.")}</p>
           </div>
         </div>
       )}

@@ -9,6 +9,7 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 type Props = {
   value: string; // Markdown
@@ -145,7 +146,7 @@ function Toolbar({ editor, onPick, busy }: { editor: Editor; onPick?: (files: Fi
   );
   const c = () => editor.chain().focus();
   return (
-    <div className="noteTools" role="toolbar" aria-label="Formatting">
+    <div className="noteTools" role="toolbar" aria-label={tr("Formatting")}>
       {b("Big heading", "H1", on.h1, () => c().toggleHeading({ level: 1 }).run())}
       {b("Small heading", "H2", on.h2, () => c().toggleHeading({ level: 2 }).run())}
       <i className="tbSep" aria-hidden="true" />
@@ -161,7 +162,7 @@ function Toolbar({ editor, onPick, busy }: { editor: Editor; onPick?: (files: Fi
       {onPick && (
         <>
           <i className="tbSep" aria-hidden="true" />
-          <button type="button" className="tbBtn" aria-label="Add a picture or file" title="Add a picture or file" onMouseDown={(e) => e.preventDefault()} onClick={() => fileInput.current?.click()}><Icon name="clip" size={16} /></button>
+          <button type="button" className="tbBtn" aria-label={tr("Add a picture or file")} title={tr("Add a picture or file")} onMouseDown={(e) => e.preventDefault()} onClick={() => fileInput.current?.click()}><Icon name="clip" size={16} /></button>
           <input
             ref={fileInput}
             type="file"
@@ -178,7 +179,7 @@ function Toolbar({ editor, onPick, busy }: { editor: Editor; onPick?: (files: Fi
       )}
       {busy && (
         <span className="tbBusy" role="status">
-          Uploading…
+          {tr("Uploading…")}
         </span>
       )}
     </div>

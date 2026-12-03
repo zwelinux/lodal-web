@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { CONTRIBUTE_URL } from "@/lib/legal";
 import { api, type CalendarEvent, ApiError, token, type AssignedTicket, type Subject, type User } from "@/lib/api";
-import { addDays, dayNum, toISO, longDay, monthShort, rangeLabel, today, weekdayShort, weekDays, weekStart } from "@/lib/dates";
+import { weekdayLetter, addDays, dayNum, toISO, longDay, monthShort, rangeLabel, today, weekdayShort, weekDays, weekStart } from "@/lib/dates";
 import { useDismiss } from "@/lib/useDismiss";
 import { useSubjectDnd } from "@/lib/useSubjectDnd";
 import { useIsPhone } from "@/lib/useIsPhone";
@@ -26,6 +26,8 @@ import OverdueCard from "./OverdueCard";
 import { completeTask, findOverdue, planRollover, type OverdueItem } from "@/lib/overdue";
 import Icon from "./Icon";
 import InstallApp from "./InstallApp";
+import { tr } from "@/lib/i18n";
+import LanguageSwitch from "./LanguageSwitch";
 
 const HIDE_DAY_KEY = "lodal.hideForDay";
 /** Subjects hidden for one day, kept on this device. Entries older than yesterday are dropped. */
@@ -399,43 +401,44 @@ function PlannerInner() {
     />
   );
 
-  if (!loaded) return <div className="loading">Loading your planner…</div>;
+  if (!loaded) return <div className="loading">{tr("Loading your planner…")}</div>;
 
   return (
     <div className={`app ${!phone && view === "today" ? "narrow" : ""}`}>
       <header className="bar">
         <span className="logo">
           <LogoMark />
-          Lodal
+          {tr("Lodal")}
         </span>
         <AppTabs />
         <span className="grow" />
         {sync === "offline" && (
           <span className="sync offline" role="status">
-            Offline, will retry
+            {tr("Offline, will retry")}
           </span>
         )}
-        <NotificationBell />
+        <LanguageSwitch />
+      <NotificationBell />
         <button
           className="iconBtn themeBtn"
-          aria-label={seen === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          title={seen === "dark" ? "Light mode" : "Dark mode"}
+          aria-label={seen === "dark" ? tr("Switch to light mode") : tr("Switch to dark mode")}
+          title={seen === "dark" ? tr("Light mode") : tr("Dark mode")}
           onClick={() => chooseTheme(seen === "dark" ? "light" : "dark")}
         >
           <Icon name={seen === "dark" ? "sun" : "moon"} size={20} />
         </button>
         <div className="menuWrap">
-          <button className="iconBtn" aria-label="Account" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
+          <button className="iconBtn" aria-label={tr("Account")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
           {menu && (
             <div className="menu" role="menu">
               <div className="menuInfo">
                 {user?.email}
-                <small>{user?.is_pro ? "Pro, no ads" : "Free plan"}</small>
+                <small>{user?.is_pro ? tr("Pro, no ads") : tr("Free plan")}</small>
               </div>
-              <div className="themeRow" role="group" aria-label="Appearance">
+              <div className="themeRow" role="group" aria-label={tr("Appearance")}>
                 {(["light", "dark", "auto"] as const).map((t) => (
                   <button key={t} aria-pressed={theme === t} onClick={() => chooseTheme(t)}>
-                    {t === "light" ? "Light" : t === "dark" ? "Dark" : "Auto"}
+                    {t === "light" ? tr("Light") : t === "dark" ? tr("Dark") : tr("Auto")}
                   </button>
                 ))}
               </div>
@@ -450,27 +453,27 @@ function PlannerInner() {
                     }
                   }}
                 >
-                  Manage subscription
+                  {tr("Manage subscription")}
                 </button>
               ) : null}
               <button role="menuitem" onClick={() => router.push("/app/calendar")}>
-                Google Calendar
+                {tr("Google Calendar")}
               </button>
               <button role="menuitem" onClick={() => router.push("/app/drive")}>
-                Google Drive
+                {tr("Google Drive")}
               </button>
               <button role="menuitem" onClick={() => router.push("/app/connect")}>
-                Browser extension
+                {tr("Browser extension")}
               </button>
               <InstallApp onDone={() => setMenu(false)} />
 <a role="menuitem" className="menuLink" href={CONTRIBUTE_URL} target="_blank" rel="noreferrer">
-                Contribute ♥
+                {tr("Contribute ♥")}
               </a>
               <button role="menuitem" onClick={logout}>
-                Sign out
+                {tr("Sign out")}
               </button>
               <button role="menuitem" className="danger" onClick={deleteAccount}>
-                Delete my account
+                {tr("Delete my account")}
               </button>
             </div>
           )}
@@ -484,7 +487,7 @@ function PlannerInner() {
       {notice && (
         <div className="notice" role="status">
           {notice}
-          <button className="iconBtn" aria-label="Dismiss" title="Dismiss" onClick={() => setNotice("")}><Icon name="x" /></button>
+          <button className="iconBtn" aria-label={tr("Dismiss")} title={tr("Dismiss")} onClick={() => setNotice("")}><Icon name="x" /></button>
         </div>
       )}
 
@@ -575,7 +578,7 @@ function AddSubject({ onAdd }: { onAdd: (name: string) => void }) {
   const [name, setName] = useState("");
   if (!open)
     return (
-      <button className="btn ico addSubject" onClick={() => setOpen(true)} aria-label="Add subject" title="Add subject"><Icon name="plus" size={20} /></button>
+      <button className="btn ico addSubject" onClick={() => setOpen(true)} aria-label={tr("Add subject")} title={tr("Add subject")}><Icon name="plus" size={20} /></button>
     );
   return (
     <form
@@ -587,9 +590,9 @@ function AddSubject({ onAdd }: { onAdd: (name: string) => void }) {
         setOpen(false);
       }}
     >
-      <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Subject name, e.g. Family" aria-label="Subject name" maxLength={120} />
-      <button className="btn primary ico" aria-label="Add" title="Add"><Icon name="check" /></button>
-      <button type="button" className="btn ico" onClick={() => setOpen(false)} aria-label="Cancel" title="Cancel"><Icon name="x" /></button>
+      <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("Subject name, e.g. Family")} aria-label={tr("Subject name")} maxLength={120} />
+      <button className="btn primary ico" aria-label={tr("Add")} title={tr("Add")}><Icon name="check" /></button>
+      <button type="button" className="btn ico" onClick={() => setOpen(false)} aria-label={tr("Cancel")} title={tr("Cancel")}><Icon name="x" /></button>
     </form>
   );
 }
@@ -600,7 +603,7 @@ function SubjectName({ s, rename }: { s: Subject; rename: (id: number, n: string
     <AutoTextarea
       className="subjName"
       value={v}
-      aria-label="Subject name"
+      aria-label={tr("Subject name")}
       onChange={(e) => setV(e.target.value.replace(/\n/g, " "))}
       onBlur={() => (v.trim() ? rename(s.id, v) : setV(s.name))}
       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
@@ -619,8 +622,8 @@ function WeekGrid({ days, view, setView, moveTask, assigned, gcal, toggleTicket,
         <AddSubjectButton onAdd={addSubject} />
         <HiddenButton
           groups={[
-            ...(hideForDay ? [{ label: dayIsToday ? "Hidden for today" : "Hidden for this day", items: hiddenToday, onRestore: showForDay }] : []),
-            { label: "Hidden subjects", items: hiddenSubjects, onRestore: restoreSubject, onDelete: (it) => purgeSubject(it as Subject) },
+            ...(hideForDay ? [{ label: dayIsToday ? tr("Hidden for today") : tr("Hidden for this day"), items: hiddenToday, onRestore: showForDay }] : []),
+            { label: tr("Hidden subjects"), items: hiddenSubjects, onRestore: restoreSubject, onDelete: (it) => purgeSubject(it as Subject) },
           ]}
         />
         <ViewToggle expanded={view === "week"} onClick={() => setView(view === "today" ? "week" : "today")} />
@@ -636,7 +639,7 @@ function WeekGrid({ days, view, setView, moveTask, assigned, gcal, toggleTicket,
               </>
             ) : (
               <>
-                <b>{d === t ? "Today" : d === addDays(t, 1) ? "Tomorrow" : d === addDays(t, -1) ? "Yesterday" : weekdayShort(d)}</b>
+                <b>{d === t ? tr("Today") : d === addDays(t, 1) ? tr("Tomorrow") : d === addDays(t, -1) ? tr("Yesterday") : weekdayShort(d)}</b>
                 <span>
                   {dayNum(d)} {monthShort(d)}
                 </span>
@@ -647,19 +650,19 @@ function WeekGrid({ days, view, setView, moveTask, assigned, gcal, toggleTicket,
         {subjects.map((s, i) => (
           <div key={s.id} {...dnd.row(s.id)} style={{ display: "contents", "--sc": subjColor(i) } as React.CSSProperties}>
             <div className={`gSubj ${dnd.cls(s.id)}`}>
-              <button className="subjGrip" aria-label={`Move ${s.name}. Drag it, or press the up or down arrow key.`} title="Drag to reorder" {...dnd.handle(s.id)}>
+              <button className="subjGrip" aria-label={`Move ${s.name}. Drag it, or press the up or down arrow key.`} title={tr("Drag to reorder")} {...dnd.handle(s.id)}>
                 ⋮⋮
               </button>
               <i className="swatch" />
               <SubjectName key={s.name} s={s} rename={renameSubject} />
               {hideForDay && (
-                <button className="x hideBtn" aria-label={dayIsToday ? `Hide ${s.name} for today` : `Hide ${s.name} for this day`} title={dayIsToday ? "Hide for today" : "Hide for this day"} onClick={() => hideForDay(s.id)}>
+                <button className="x hideBtn" aria-label={dayIsToday ? `Hide ${s.name} for today` : `Hide ${s.name} for this day`} title={dayIsToday ? tr("Hide for today") : tr("Hide for this day")} onClick={() => hideForDay(s.id)}>
                   <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 3l14 14M8.4 5.2A8 8 0 0 1 10 5c4 0 6.500 3.200 7.500 5a12 12 0 0 1-2.300 2.900M6.100 6.600A12 12 0 0 0 2.500 10c1 1.800 3.500 5 7.500 5 1.200 0 2.200-.3 3.100-.7M8.300 8.300a2 2 0 0 0 2.800 2.800" />
                   </svg>
                 </button>
               )}
-              <button className="x" aria-label={`Delete ${s.name}`} title="Delete" onClick={() => removeSubject(s)}><Icon name="x" size={16} /></button>
+              <button className="x" aria-label={`Delete ${s.name}`} title={tr("Delete")} onClick={() => removeSubject(s)}><Icon name="x" size={16} /></button>
             </div>
             {days.map((d) => (
               <Cell key={d} today={d === t} past={d < t} drag={view === "week" ? { sid: s.id, date: d } : undefined} onDropTask={(p) => moveTask(p, s.id, d)} label={`${s.name}, ${weekdayShort(d)} ${dayNum(d)}`} value={cells[key(s.id, d)] ?? ""} onChange={(v) => setCell(s.id, d, v)} />
@@ -669,7 +672,7 @@ function WeekGrid({ days, view, setView, moveTask, assigned, gcal, toggleTicket,
         {projectRows(assigned, days).map(([pid, pname]) => (
           <div key={`p${pid}`} style={{ display: "contents" }}>
             <div className="gSubj proj">
-              <Link href={`/app/projects/${pid}`} className="projLink" title="Open project">
+              <Link href={`/app/projects/${pid}`} className="projLink" title={tr("Open project")}>
                 <PeopleIcon />
                 {pname}
               </Link>
@@ -684,7 +687,7 @@ function WeekGrid({ days, view, setView, moveTask, assigned, gcal, toggleTicket,
             <div className="gSubj proj">
               <span className="projLink gcalName">
                 <CalendarSmall />
-                Google Calendar
+                {tr("Google Calendar")}
               </span>
             </div>
             {days.map((d) => (
@@ -695,7 +698,7 @@ function WeekGrid({ days, view, setView, moveTask, assigned, gcal, toggleTicket,
           </div>
         )}
       </div>
-      {subjects.length === 0 && assigned.length === 0 && hiddenToday.length === 0 && <p className="empty">Press the + button above to add your first subject, for example “Work” or “Family”.</p>}
+      {subjects.length === 0 && assigned.length === 0 && hiddenToday.length === 0 && <p className="empty">{tr("Press the + button above to add your first subject, for example “Work” or “Family”.")}</p>}
     </main>
   );
 }
@@ -736,7 +739,7 @@ function ProjectTickets({ tickets, toggle, onMove }: { tickets: AssignedTicket[]
             type="button"
             role="checkbox"
             aria-checked={a.done}
-            aria-label={a.done ? "Mark as not done" : "Mark as done"}
+            aria-label={a.done ? tr("Mark as not done") : tr("Mark as done")}
             className="tick"
             onClick={() => toggle(a.id)}
           >
@@ -750,7 +753,7 @@ function ProjectTickets({ tickets, toggle, onMove }: { tickets: AssignedTicket[]
           </button>
           <span className="pTitle">{a.title}</span>
           {onMove && !a.done && (
-            <button type="button" className="taskMove" onClick={() => onMove(a)} aria-label={`Move "${a.title}" to another day`} title="Move to another day">
+            <button type="button" className="taskMove" onClick={() => onMove(a)} aria-label={`Move "${a.title}" to another day`} title={tr("Move to another day")}>
               <Icon name="right" size={16} />
             </button>
           )}
@@ -792,10 +795,10 @@ function GcalList({ events }: { events: CalendarEvent[] }) {
           );
           return e.link ? (
             <div key={e.id} className="gcalRow">
-              <a className="gcalItem" href={e.link} target="_blank" rel="noreferrer" title="Open the Google Meet call">
+              <a className="gcalItem" href={e.link} target="_blank" rel="noreferrer" title={tr("Open the Google Meet call")}>
                 {body}
               </a>
-              <button type="button" className="gcalX" aria-label="Remove this call" title="Remove this call" onClick={() => remove(e.id)}><Icon name="x" size={14} /></button>
+              <button type="button" className="gcalX" aria-label={tr("Remove this call")} title={tr("Remove this call")} onClick={() => remove(e.id)}><Icon name="x" size={14} /></button>
             </div>
           ) : (
             <div key={e.id} className="gcalItem">
@@ -819,7 +822,7 @@ function Hero({ day, subjects, cells, assigned, nav }: { day: string; subjects: 
   const now = useNow();
   const isToday = day === toISO(now);
   const h = now.getHours();
-  const greet = h < 5 ? "Still up?" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  const greet = tr(h < 5 ? "Still up?" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
   let total = 0;
   let done = 0;
   for (const s of subjects) {
@@ -837,21 +840,21 @@ function Hero({ day, subjects, cells, assigned, nav }: { day: string; subjects: 
   const R = 46;
   const C = 2 * Math.PI * R;
   let line = "";
-  if (subjects.length === 0) line = "Add a subject below to begin.";
-  else if (total === 0) line = isToday ? "A clear page. What is the one thing that matters today?" : "Nothing planned yet.";
-  else if (done === total) line = "Everything is done. Well played.";
+  if (subjects.length === 0) line = tr("Add a subject below to begin.");
+  else if (total === 0) line = tr(isToday ? "A clear page. What is the one thing that matters today?" : "Nothing planned yet.");
+  else if (done === total) line = tr("Everything is done. Well played.");
   return (
     <section className="hero2">
       <div className="heroText">
         <div className="greetRow">
-          <h1>{isToday ? greet : "Plan ahead"}</h1>
+          <h1>{isToday ? greet : tr("Plan ahead")}</h1>
           {isToday && <time className="heroClock">{clock}</time>}
         </div>
         {line && <p className="heroLine">{line}</p>}
         {nav}
       </div>
       {total > 0 && (
-        <div className="ringBox" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Tasks done">
+        <div className="ringBox" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={tr("Tasks done")}>
           <svg viewBox="0 0 110 110" width="84" height="84" aria-hidden="true">
             <circle cx="55" cy="55" r={R} fill="none" stroke="var(--line)" strokeWidth="11" />
             <circle
@@ -870,7 +873,7 @@ function Hero({ day, subjects, cells, assigned, nav }: { day: string; subjects: 
           </svg>
           <span className="ringNum">{pct}%</span>
           <p className="ringCap">
-            {done} of {total} done
+            {done} {tr("of")} {total} {tr("done")}
           </p>
         </div>
       )}
@@ -933,12 +936,12 @@ function DayView({
   const days = weekDays(day);
   return (
     <main className="dayWrap">
-      <div className="strip" role="tablist" aria-label="Days of this week">
+      <div className="strip" role="tablist" aria-label={tr("Days of this week")}>
         {days.map((d) => {
           const has = subjects.some((s) => (cells[key(s.id, d)] ?? "").trim());
           return (
             <button key={d} role="tab" aria-selected={d === day} className={`chip ${d === t ? "isToday" : ""}`} onClick={() => setDay(d)}>
-              <small>{weekdayShort(d)[0]}</small>
+              <small>{weekdayLetter(d)}</small>
               <b>{dayNum(d)}</b>
               <i className={has ? "dot" : "dot off"} />
             </button>
@@ -968,15 +971,15 @@ function DayView({
           <h3>
             <span className="projLink gcalName">
               <CalendarSmall />
-              Google Calendar
+              {tr("Google Calendar")}
             </span>
           </h3>
           <GcalList events={gcal.filter((e) => e.date === day)} />
         </section>
       )}
-      {subjects.length === 0 && assigned.length === 0 && <p className="empty">Add your first subject to begin, for example “Work” or “Family”.</p>}
+      {subjects.length === 0 && assigned.length === 0 && <p className="empty">{tr("Add your first subject to begin, for example “Work” or “Family”.")}</p>}
 
-      <button className="btn ico manageBtn" onClick={() => setManage(!manage)} aria-label={manage ? "Done editing subjects" : "Edit subjects"} title={manage ? "Done editing subjects" : "Edit subjects"}><Icon name={manage ? "check" : "edit"} /></button>
+      <button className="btn ico manageBtn" onClick={() => setManage(!manage)} aria-label={manage ? tr("Done editing subjects") : tr("Edit subjects")} title={manage ? tr("Done editing subjects") : tr("Edit subjects")}><Icon name={manage ? "check" : "edit"} /></button>
       {manage && (
         <div className="card">
           {subjects.map((s, i) => (
@@ -984,7 +987,7 @@ function DayView({
               <button className="x show" aria-label={`Move ${s.name} up`} disabled={i === 0} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i - 1))}><Icon name="up" size={16} /></button>
               <button className="x show" aria-label={`Move ${s.name} down`} disabled={i === subjects.length - 1} onClick={() => reorderSubjects(swap(subjects.map((x) => x.id), i, i + 1))}><Icon name="down" size={16} /></button>
               <SubjectName key={s.name} s={s} rename={renameSubject} />
-              <button className="x show" aria-label={`Delete ${s.name}`} title="Delete" onClick={() => removeSubject(s)}><Icon name="trash" size={16} /></button>
+              <button className="x show" aria-label={`Delete ${s.name}`} title={tr("Delete")} onClick={() => removeSubject(s)}><Icon name="trash" size={16} /></button>
             </div>
           ))}
           <AddSubject onAdd={addSubject} />

@@ -8,6 +8,7 @@ import { ask } from "./DialogHost";
 import PlannerTabs from "./PlannerTabs";
 import SimpleBar from "./SimpleBar";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 /** All your drawing boards. */
 export default function BoardsHome() {
@@ -59,36 +60,36 @@ export default function BoardsHome() {
       <SimpleBar />
       <PlannerTabs on="boards" />
       <main className="projWrap">
-        <h1 className="pageTitle">Boards</h1>
+        <h1 className="pageTitle">{tr("Boards")}</h1>
         <div className="notesBar">
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your boards" aria-label="Search boards" maxLength={100} />
-          <button className="btn primary ico" onClick={create} disabled={busy} aria-label="New board" title="New board"><Icon name="boardPlus" size={20} /></button>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search your boards")} aria-label={tr("Search boards")} maxLength={100} />
+          <button className="btn primary ico" onClick={create} disabled={busy} aria-label={tr("New board")} title={tr("New board")}><Icon name="boardPlus" size={20} /></button>
         </div>
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        {!list && !error && <p className="empty">Loading…</p>}
+        {!list && !error && <p className="empty">{tr("Loading…")}</p>}
         {list?.length === 0 && (
           <div className="emptyBox">
-            <b>No boards yet</b>
-            <p>Make one for a flow chart, a plan, or a quick sketch.</p>
+            <b>{tr("No boards yet")}</b>
+            <p>{tr("Make one for a flow chart, a plan, or a quick sketch.")}</p>
           </div>
         )}
-        {!!list?.length && shown?.length === 0 && <p className="empty">No board with that name.</p>}
+        {!!list?.length && shown?.length === 0 && <p className="empty">{tr("No board with that name.")}</p>}
         <div className="noteGrid">
           {shown?.map((b) => (
             <div key={b.id} className="boardCardWrap">
               <Link href={`/app/boards/${b.id}`} className="noteCard">
                 <b>{b.title || "Untitled"}</b>
-                <span className="noteSnip">{b.items ? `${b.items} ${b.items === 1 ? "shape" : "shapes"}` : "Empty board"}</span>
+                <span className="noteSnip">{b.items ? `${b.items} ${b.items === 1 ? "shape" : "shapes"}` : tr("Empty board")}</span>
                 <small>
                   {ago(b.updated_at)}
                   {b.in_drive && " · In Google Drive"}
                 </small>
               </Link>
-              <button className="boardDelete" onClick={() => remove(b)} aria-label={`Delete ${b.title || "Untitled"}`} title="Delete"><Icon name="trash" size={16} /></button>
+              <button className="boardDelete" onClick={() => remove(b)} aria-label={`Delete ${b.title || "Untitled"}`} title={tr("Delete")}><Icon name="trash" size={16} /></button>
             </div>
           ))}
         </div>

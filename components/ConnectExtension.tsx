@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { token } from "@/lib/api";
 import SimpleBar from "./SimpleBar";
+import { tr } from "@/lib/i18n";
 
 /** Hands your sign-in to the Lodal browser extension, only when you press the button. */
 export default function ConnectExtension() {
@@ -36,38 +37,38 @@ export default function ConnectExtension() {
     <div className="app narrow">
       <SimpleBar />
       <main className="projWrap">
-        <h1 className="pageTitle">Browser extension</h1>
+        <h1 className="pageTitle">{tr("Browser extension")}</h1>
         <p className="pageSub">Your day in the browser toolbar. Tick today&apos;s tasks, add a task, or save the page you are reading as a note.</p>
         <div className="emptyBox">
           {done ? (
             <>
-              <b>Connected</b>
-              <p>Click the Lodal icon in your browser toolbar. You can close this page.</p>
+              <b>{tr("Connected")}</b>
+              <p>{tr("Click the Lodal icon in your browser toolbar. You can close this page.")}</p>
             </>
           ) : found ? (
             <>
-              <b>Extension found</b>
-              <p>Press Connect to let the extension use your Lodal account on this browser. You can disconnect any time from the extension.</p>
+              <b>{tr("Extension found")}</b>
+              <p>{tr("Press Connect to let the extension use your Lodal account on this browser. You can disconnect any time from the extension.")}</p>
               <button className="btn primary big" style={{ marginTop: 6 }} onClick={connect}>
-                Connect
+                {tr("Connect")}
               </button>
             </>
           ) : (
             <>
-              <b>Install the extension first</b>
-              <p>Add the Lodal extension to Chrome, Edge or Brave, then come back to this page and press Connect.</p>
+              <b>{tr("Install the extension first")}</b>
+              <p>{tr("Add the Lodal extension to Chrome, Edge or Brave, then come back to this page and press Connect.")}</p>
               <a className="btn primary big" style={{ marginTop: 6 }} href="/lodal-extension.zip" download>
-                Download the extension
+                {tr("Download the extension")}
               </a>
               <ol className="fine proofHelp" style={{ marginTop: 14 }}>
-                <li>Unzip the file.</li>
+                <li>{tr("Unzip the file.")}</li>
                 <li>
-                  Open <b>chrome://extensions</b> and turn on Developer mode.
+                  {tr("Open")} <b>{tr("chrome://extensions")}</b> {tr("and turn on Developer mode.")}
                 </li>
                 <li>
-                  Press <b>Load unpacked</b> and choose the unzipped folder.
+                  {tr("Press")} <b>{tr("Load unpacked")}</b> {tr("and choose the unzipped folder.")}
                 </li>
-                <li>Reload this page.</li>
+                <li>{tr("Reload this page.")}</li>
               </ol>
             </>
           )}

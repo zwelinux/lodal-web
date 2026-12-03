@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { tr } from "@/lib/i18n";
 
 const svg = { viewBox: "0 0 24 24", width: 24, height: 24, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
@@ -33,12 +34,12 @@ export default function AppTabs() {
   const inPulse = path.startsWith("/app/pulse");
   const elsewhere = path.startsWith("/app/connect") || path.startsWith("/app/drive") || path.startsWith("/app/calendar"); // a settings-style page: none of the three
   const tabs = [
-    { href: "/app", label: "My planner", icon: ICONS.planner, on: !inProjects && !inPulse && !elsewhere },
-    { href: "/app/projects", label: "Projects", icon: ICONS.projects, on: inProjects },
-    { href: "/app/pulse", label: "Pulse", icon: ICONS.pulse, on: inPulse },
+    { href: "/app", label: tr("My planner"), icon: ICONS.planner, on: !inProjects && !inPulse && !elsewhere },
+    { href: "/app/projects", label: tr("Projects"), icon: ICONS.projects, on: inProjects },
+    { href: "/app/pulse", label: tr("Pulse"), icon: ICONS.pulse, on: inPulse },
   ];
   return (
-    <nav className="appTabs" aria-label="Main">
+    <nav className="appTabs" aria-label={tr("Main")}>
       {tabs.map((t) => (
         <Link key={t.href} href={t.href} aria-current={t.on ? "page" : undefined}>
           {t.icon}

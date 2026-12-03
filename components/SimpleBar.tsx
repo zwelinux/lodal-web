@@ -11,6 +11,8 @@ import LogoMark from "./LogoMark";
 import NotificationBell from "./NotificationBell";
 import Icon from "./Icon";
 import InstallApp from "./InstallApp";
+import { tr } from "@/lib/i18n";
+import LanguageSwitch from "./LanguageSwitch";
 
 /** Top bar for the Projects pages. Same controls as the personal planner: tabs, theme switch and account menu. */
 export default function SimpleBar() {
@@ -54,52 +56,53 @@ export default function SimpleBar() {
     <header className="bar">
       <span className="logo">
         <LogoMark />
-        Lodal
+        {tr("Lodal")}
       </span>
       <AppTabs />
       <span className="grow" />
+      <LanguageSwitch />
       <NotificationBell />
       <button
         className="iconBtn themeBtn"
-        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-        title={dark ? "Light mode" : "Dark mode"}
+        aria-label={dark ? tr("Switch to light mode") : tr("Switch to dark mode")}
+        title={dark ? tr("Light mode") : tr("Dark mode")}
         onClick={() => choose(dark ? "light" : "dark")}
       >
         <Icon name={dark ? "sun" : "moon"} size={20} />
       </button>
       <div className="menuWrap">
-        <button className="iconBtn" aria-label="Account" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
+        <button className="iconBtn" aria-label={tr("Account")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
         {menu && (
           <div className="menu" role="menu">
             <div className="menuInfo">
               {user?.email}
-              <small>{user ? (user.is_pro ? "Pro, no ads" : "Free plan") : ""}</small>
+              <small>{user ? (user.is_pro ? tr("Pro, no ads") : tr("Free plan")) : ""}</small>
             </div>
-            <div className="themeRow" role="group" aria-label="Appearance">
+            <div className="themeRow" role="group" aria-label={tr("Appearance")}>
               {(["light", "dark", "auto"] as const).map((t) => (
                 <button key={t} aria-pressed={theme === t} onClick={() => choose(t)}>
-                  {t === "light" ? "Light" : t === "dark" ? "Dark" : "Auto"}
+                  {t === "light" ? tr("Light") : t === "dark" ? tr("Dark") : tr("Auto")}
                 </button>
               ))}
             </div>
             <button role="menuitem" onClick={() => router.push("/app/calendar")}>
-                Google Calendar
+                {tr("Google Calendar")}
               </button>
               <button role="menuitem" onClick={() => router.push("/app/drive")}>
-                Google Drive
+                {tr("Google Drive")}
               </button>
               <button role="menuitem" onClick={() => router.push("/app/connect")}>
-              Browser extension
+              {tr("Browser extension")}
             </button>
             <InstallApp onDone={() => setMenu(false)} />
 <a role="menuitem" className="menuLink" href={CONTRIBUTE_URL} target="_blank" rel="noreferrer">
-              Contribute ♥
+              {tr("Contribute ♥")}
             </a>
             <button role="menuitem" onClick={logout}>
-              Sign out
+              {tr("Sign out")}
             </button>
             <button role="menuitem" className="danger" onClick={deleteAccount}>
-              Delete my account
+              {tr("Delete my account")}
             </button>
           </div>
         )}

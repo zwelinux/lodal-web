@@ -3,6 +3,7 @@ import { useState } from "react";
 import { dayNum, monthShort, weekdayShort } from "@/lib/dates";
 import type { OverdueItem } from "@/lib/overdue";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 const SHOW = 5;
 
@@ -24,12 +25,12 @@ export default function OverdueCard({
   if (items.length === 0) return null;
   const shown = all ? items : items.slice(0, SHOW);
   return (
-    <section className="overdue" aria-label="Overdue tasks">
+    <section className="overdue" aria-label={tr("Overdue tasks")}>
       <div className="overdueHead">
-        <b>Overdue</b>
+        <b>{tr("Overdue")}</b>
         <span className="overdueCount">{items.length}</span>
         <span className="grow" />
-        <button className="btn ico" onClick={onMoveAll} aria-label="Move all to today" title="Move all to today"><Icon name="toToday" /><small>All</small></button>
+        <button className="btn ico" onClick={onMoveAll} aria-label={tr("Move all to today")} title={tr("Move all to today")}><Icon name="toToday" /><small>{tr("All")}</small></button>
       </div>
       <ul>
         {shown.map((it) => {
@@ -37,23 +38,23 @@ export default function OverdueCard({
           const where = it.kind === "task" ? subjectName(it.sid) : it.project;
           return (
             <li key={key}>
-              <button type="button" role="checkbox" aria-checked={false} aria-label="Mark as done" className="tick" onClick={() => onDone(it)}>
+              <button type="button" role="checkbox" aria-checked={false} aria-label={tr("Mark as done")} className="tick" onClick={() => onDone(it)}>
                 <span />
               </button>
               <span className="overdueText">
                 {it.text}
                 <small>
-                  {where} · from {weekdayShort(it.date)} {dayNum(it.date)} {monthShort(it.date)}
+                  {where} {tr("· from")} {weekdayShort(it.date)} {dayNum(it.date)} {monthShort(it.date)}
                 </small>
               </span>
-              <button className="btn ico overdueMove" onClick={() => onMove(it)} title="Move this task to today" aria-label="Move to today"><Icon name="toToday" /></button>
+              <button className="btn ico overdueMove" onClick={() => onMove(it)} title={tr("Move this task to today")} aria-label={tr("Move to today")}><Icon name="toToday" /></button>
             </li>
           );
         })}
       </ul>
       {items.length > SHOW && (
         <button className="linkBtn" onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${items.length}`}
+          {all ? tr("Show fewer") : tr("Show all {n}", { n: items.length })}
         </button>
       )}
     </section>

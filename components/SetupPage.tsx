@@ -3,6 +3,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, token, type User } from "@/lib/api";
 import LogoMark from "./LogoMark";
+import { tr } from "@/lib/i18n";
 
 const NOTICE: Record<string, string> = {
   cancelled: "You did not finish connecting. Please try again.",
@@ -55,28 +56,28 @@ export default function SetupPage() {
       <header className="bar">
         <span className="logo">
           <LogoMark />
-          <span>Lodal</span>
+          <span>{tr("Lodal")}</span>
         </span>
       </header>
       <main className="projWrap setupWrap">
-        <h1 className="pageTitle">One last step</h1>
-        <p className="pageSub">Lodal keeps your files in your own Google account, so they always belong to you. Connect these two to start.</p>
+        <h1 className="pageTitle">{tr("One last step")}</h1>
+        <p className="pageSub">{tr("Lodal keeps your files in your own Google account, so they always belong to you. Connect these two to start.")}</p>
         {err && (
           <p className="error" role="alert">
             {err}
           </p>
         )}
-        {!user && !err && <p className="empty">Loading…</p>}
+        {!user && !err && <p className="empty">{tr("Loading…")}</p>}
         {g && (
           <ol className="setupSteps">
             <li className={g.drive ? "done" : nextStep === "drive" ? "now" : ""}>
               <span className="setupNum">{g.drive ? "✓" : "1"}</span>
               <div>
-                <b>Google Drive</b>
-                <p>Your notes and the pictures and files you send are kept in a folder called Lodal in your Drive. Lodal can only see what it makes itself.</p>
+                <b>{tr("Google Drive")}</b>
+                <p>{tr("Your notes and the pictures and files you send are kept in a folder called Lodal in your Drive. Lodal can only see what it makes itself.")}</p>
                 {!g.drive && (
                   <button className="btn primary big" disabled={busy || nextStep !== "drive"} onClick={() => connect("drive")}>
-                    Connect Google Drive
+                    {tr("Connect Google Drive")}
                   </button>
                 )}
               </div>
@@ -84,18 +85,18 @@ export default function SetupPage() {
             <li className={g.calendar ? "done" : nextStep === "calendar" && g.drive ? "now" : ""}>
               <span className="setupNum">{g.calendar ? "✓" : "2"}</span>
               <div>
-                <b>Google Calendar</b>
-                <p>Your dated tasks appear in a calendar called Lodal, and it lets you start a Google Meet call from any chat.</p>
+                <b>{tr("Google Calendar")}</b>
+                <p>{tr("Your dated tasks appear in a calendar called Lodal, and it lets you start a Google Meet call from any chat.")}</p>
                 {!g.calendar && (
                   <button className="btn primary big" disabled={busy || !g.drive} onClick={() => connect("calendar")}>
-                    Connect Google Calendar
+                    {tr("Connect Google Calendar")}
                   </button>
                 )}
               </div>
             </li>
           </ol>
         )}
-        <p className="fine setupFine">Pick the same Google account if you like, or another one. You can disconnect later from the menu.</p>
+        <p className="fine setupFine">{tr("Pick the same Google account if you like, or another one. You can disconnect later from the menu.")}</p>
       </main>
     </div>
   );

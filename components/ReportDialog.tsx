@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api, type ReportInput } from "@/lib/api";
+import { tr } from "@/lib/i18n";
 
 const REASONS: [ReportInput["reason"], string][] = [
   ["spam", "Spam"],
@@ -40,15 +41,15 @@ export default function ReportDialog({ kind, target, who, blockUserId, onClose, 
       <form className="dialog" role="dialog" aria-modal="true" aria-labelledby="repTitle" onClick={(e) => e.stopPropagation()} onSubmit={send}>
         {done ? (
           <>
-            <h2 id="repTitle">Thank you</h2>
-            <p>We got your report and will look at it.{alsoBlock && blockUserId ? ` ${who} is blocked, so you will not see each other.` : ""}</p>
+            <h2 id="repTitle">{tr("Thank you")}</h2>
+            <p>{tr("We got your report and will look at it.")}{alsoBlock && blockUserId ? ` ${who} is blocked, so you will not see each other.` : ""}</p>
             <button type="button" className="btn primary" onClick={onClose}>
-              Done
+              {tr("Done")}
             </button>
           </>
         ) : (
           <>
-            <h2 id="repTitle">Report {who}</h2>
+            <h2 id="repTitle">{tr("Report")} {who}</h2>
             <fieldset className="reasons">
               {REASONS.map(([value, label]) => (
                 <label key={value}>
@@ -56,10 +57,10 @@ export default function ReportDialog({ kind, target, who, blockUserId, onClose, 
                 </label>
               ))}
             </fieldset>
-            <textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={500} rows={3} placeholder="Anything we should know? (optional)" aria-label="Details" />
+            <textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={500} rows={3} placeholder={tr("Anything we should know? (optional)")} aria-label={tr("Details")} />
             {blockUserId && (
               <label className="alsoBlock">
-                <input type="checkbox" checked={alsoBlock} onChange={(e) => setAlsoBlock(e.target.checked)} /> Also block {who}
+                <input type="checkbox" checked={alsoBlock} onChange={(e) => setAlsoBlock(e.target.checked)} /> {tr("Also block")} {who}
               </label>
             )}
             {error && (
@@ -68,10 +69,10 @@ export default function ReportDialog({ kind, target, who, blockUserId, onClose, 
               </p>
             )}
             <button className="btn primary" disabled={busy}>
-              Send report
+              {tr("Send report")}
             </button>
             <button type="button" className="btn" onClick={onClose}>
-              Cancel
+              {tr("Cancel")}
             </button>
           </>
         )}

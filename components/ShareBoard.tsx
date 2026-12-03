@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 /** A link that lets anyone look at the board. They cannot change it, and it can be switched off. */
 export default function ShareBoard({ boardId, url, onChange, onClose }: { boardId: number; url: string; onChange: (url: string) => void; onClose: () => void }) {
@@ -36,29 +37,29 @@ export default function ShareBoard({ boardId, url, onChange, onClose }: { boardI
     <div className="overlay" onClick={onClose}>
       <div className="dialog wide" role="dialog" aria-modal="true" aria-labelledby="shareBoardTitle" onClick={(e) => e.stopPropagation()}>
         <div className="dialogHead">
-          <h2 id="shareBoardTitle">Share this board</h2>
-          <button className="iconBtn" aria-label="Close" title="Close" onClick={onClose}>
+          <h2 id="shareBoardTitle">{tr("Share this board")}</h2>
+          <button className="iconBtn" aria-label={tr("Close")} title={tr("Close")} onClick={onClose}>
             <Icon name="x" />
           </button>
         </div>
         {url ? (
           <>
-            <p className="fine">Anyone with this link can look at this board, even without an account. They cannot change it.</p>
+            <p className="fine">{tr("Anyone with this link can look at this board, even without an account. They cannot change it.")}</p>
             <div className="shareRow">
-              <input readOnly value={url} aria-label="View-only link" onFocus={(e) => e.currentTarget.select()} />
-              <button className="btn ico" onClick={copy} aria-label={copied ? "Copied" : "Copy link"} title={copied ? "Copied" : "Copy link"}>
+              <input readOnly value={url} aria-label={tr("View-only link")} onFocus={(e) => e.currentTarget.select()} />
+              <button className="btn ico" onClick={copy} aria-label={copied ? tr("Copied") : tr("Copy link")} title={copied ? tr("Copied") : tr("Copy link")}>
                 <Icon name={copied ? "check" : "copy"} />
               </button>
             </div>
             <button className="btn" disabled={busy} onClick={() => set(false)}>
-              Stop sharing
+              {tr("Stop sharing")}
             </button>
           </>
         ) : (
           <>
-            <p className="fine">Make a view-only link. You can turn it off at any time.</p>
+            <p className="fine">{tr("Make a view-only link. You can turn it off at any time.")}</p>
             <button className="btn primary" disabled={busy} onClick={() => set(true)}>
-              Create view-only link
+              {tr("Create view-only link")}
             </button>
           </>
         )}

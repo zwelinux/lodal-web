@@ -5,6 +5,7 @@ import { api, dmSocketUrl, token, type DirectMessage } from "@/lib/api";
 import { ChatContent, ChatTools, SaveToNote } from "./ChatExtras";
 import ReportDialog from "./ReportDialog";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 function clock(iso: string): string {
   const d = new Date(iso);
@@ -198,26 +199,26 @@ export default function DirectChat({ peer, onClose, onChanged }: { peer: { user:
     <aside className="chatPanel open dmPanel" aria-label={`Chat with ${peer.nickname}`}>
       <header className="chatHead">
         <h2>
-          {peer.nickname} <span className={`liveDot ${live ? "on" : ""}`} title={live ? "Live" : "Reconnecting…"} />
+          {peer.nickname} <span className={`liveDot ${live ? "on" : ""}`} title={live ? tr("Live") : tr("Reconnecting…")} />
         </h2>
         <span className="chatHeadBtns">
           <span className="menuWrap dmMenu">
-            <button className="x show" aria-label="More" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><Icon name="more" /></button>
+            <button className="x show" aria-label={tr("More")} aria-expanded={menu} onClick={() => setMenu((v) => !v)}><Icon name="more" /></button>
             {menu && (
               <div className="menu" role="menu" onClick={() => setMenu(false)}>
                 <button role="menuitem" onClick={() => setReport({ kind: "user", target: peer.user })}>
-                  Report {peer.nickname}
+                  {tr("Report")} {peer.nickname}
                 </button>
                 <button role="menuitem" onClick={unfriendThem}>
-                  Remove friend
+                  {tr("Remove friend")}
                 </button>
                 <button role="menuitem" onClick={blockThem}>
-                  Block
+                  {tr("Block")}
                 </button>
               </div>
             )}
           </span>
-          <button className="x show" aria-label="Close chat" onClick={onClose}><Icon name="x" /></button>
+          <button className="x show" aria-label={tr("Close chat")} onClick={onClose}><Icon name="x" /></button>
 </span>
 </header>
       <div
@@ -230,10 +231,10 @@ export default function DirectChat({ peer, onClose, onChanged }: { peer: { user:
       >
         {hasMore && (
           <button className="linkBtn chatMore" onClick={older}>
-            Show earlier messages
+            {tr("Show earlier messages")}
           </button>
         )}
-        {items.length === 0 && <p className="chatEmpty">No messages yet. Say hi to {peer.nickname}.</p>}
+        {items.length === 0 && <p className="chatEmpty">{tr("No messages yet. Say hi to")} {peer.nickname}.</p>}
         {items.map((m, i) => {
           const prev = items[i - 1];
           const first = !prev || prev.from !== m.from || new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() > 5 * 60000;
@@ -241,16 +242,16 @@ export default function DirectChat({ peer, onClose, onChanged }: { peer: { user:
             <div key={m.id} className={`chatMsg ${m.mine ? "mine" : ""} ${first ? "first" : ""}`}>
               {first && (
                 <div className="chatMeta">
-                  <b>{m.mine ? "You" : peer.nickname}</b> <span>{clock(m.created_at)}</span>
+                  <b>{m.mine ? tr("You") : peer.nickname}</b> <span>{clock(m.created_at)}</span>
                 </div>
               )}
               <div className="chatBubble">
                 <ChatContent text={m.text} file={m.file} meet={m.meet} />
                 {m.text && (
-                  <button className="chatDel chatSaveBtn" aria-label="Save to a note" title="Save to a note" onClick={() => setSaving(m)}><Icon name="notePlus" size={15} /></button>
+                  <button className="chatDel chatSaveBtn" aria-label={tr("Save to a note")} title={tr("Save to a note")} onClick={() => setSaving(m)}><Icon name="notePlus" size={15} /></button>
                 )}
                 {!m.mine && (
-                  <button className="chatDel" aria-label="Report message" title="Report" onClick={() => setReport({ kind: "dm", target: m.id })}><Icon name="flag" size={15} /></button>
+                  <button className="chatDel" aria-label={tr("Report message")} title={tr("Report")} onClick={() => setReport({ kind: "dm", target: m.id })}><Icon name="flag" size={15} /></button>
                 )}
               </div>
             </div>
@@ -275,8 +276,8 @@ export default function DirectChat({ peer, onClose, onChanged }: { peer: { user:
           value={draft}
           rows={1}
           maxLength={2000}
-          placeholder="Write a message"
-          aria-label="Message"
+          placeholder={tr("Write a message")}
+          aria-label={tr("Message")}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -285,7 +286,7 @@ export default function DirectChat({ peer, onClose, onChanged }: { peer: { user:
             }
           }}
         />
-        <button className="btn primary ico" disabled={!draft.trim() || sending} aria-label="Send" title="Send"><Icon name="send" /></button>
+        <button className="btn primary ico" disabled={!draft.trim() || sending} aria-label={tr("Send")} title={tr("Send")}><Icon name="send" /></button>
       </form>
       {saving && (
         <SaveToNote

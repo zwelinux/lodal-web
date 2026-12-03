@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, type NoteDetail } from "@/lib/api";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 /** Owner only: a public read-only link for clients, and people who can edit or read. */
 export default function ShareNote({ note, onClose, onChange }: { note: NoteDetail; onClose: () => void; onChange: (n: NoteDetail) => void }) {
@@ -46,17 +47,17 @@ export default function ShareNote({ note, onClose, onChange }: { note: NoteDetai
     <div className="overlay" onClick={onClose}>
       <div className="dialog wide" role="dialog" aria-modal="true" aria-labelledby="shareTitle" onClick={(e) => e.stopPropagation()}>
         <div className="dialogHead">
-          <h2 id="shareTitle">Share this note</h2>
-          <button className="iconBtn" aria-label="Close" title="Close" onClick={onClose}><Icon name="x" /></button>
+          <h2 id="shareTitle">{tr("Share this note")}</h2>
+          <button className="iconBtn" aria-label={tr("Close")} title={tr("Close")} onClick={onClose}><Icon name="x" /></button>
         </div>
 
         <section className="pending shareBox">
-          <h3>Anyone with the link</h3>
+          <h3>{tr("Anyone with the link")}</h3>
           {note.public_url ? (
             <>
-              <p className="fine">Anyone with this link can read this note, even without an account. They cannot change it.</p>
+              <p className="fine">{tr("Anyone with this link can read this note, even without an account. They cannot change it.")}</p>
               <div className="shareRow">
-                <input readOnly value={note.public_url} aria-label="Public link" onFocus={(e) => e.currentTarget.select()} />
+                <input readOnly value={note.public_url} aria-label={tr("Public link")} onFocus={(e) => e.currentTarget.select()} />
                 <button
                   className="btn"
                   onClick={() =>
@@ -66,42 +67,42 @@ export default function ShareNote({ note, onClose, onChange }: { note: NoteDetai
                     })
                   }
                 >
-                  {copied ? "Copied" : "Copy"}
+                  {copied ? tr("Copied") : tr("Copy")}
                 </button>
               </div>
-              <button className="btn ico small" disabled={busy} onClick={() => run(() => api.setNotePublic(note.id, false))} aria-label="Stop sharing the link" title="Stop sharing the link"><Icon name="unlink" size={16} /></button>
+              <button className="btn ico small" disabled={busy} onClick={() => run(() => api.setNotePublic(note.id, false))} aria-label={tr("Stop sharing the link")} title={tr("Stop sharing the link")}><Icon name="unlink" size={16} /></button>
             </>
           ) : (
             <>
-              <p className="fine">Make a link to send to a client. It is read-only, and you can turn it off any time.</p>
+              <p className="fine">{tr("Make a link to send to a client. It is read-only, and you can turn it off any time.")}</p>
               <button className="btn" disabled={busy} onClick={() => run(() => api.setNotePublic(note.id, true))}>
-                Create public link
+                {tr("Create public link")}
               </button>
             </>
           )}
         </section>
 
         <section className="pending shareBox">
-          <h3>People</h3>
+          <h3>{tr("People")}</h3>
           <form className="inviteForm" onSubmit={add}>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Their Google email" aria-label="Their Google email" required />
-            <select className="roleSel" value={canEdit ? "edit" : "view"} aria-label="Permission" onChange={(e) => setCanEdit(e.target.value === "edit")}>
-              <option value="edit">Can edit</option>
-              <option value="view">Can view</option>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr("Their Google email")} aria-label={tr("Their Google email")} required />
+            <select className="roleSel" value={canEdit ? "edit" : "view"} aria-label={tr("Permission")} onChange={(e) => setCanEdit(e.target.value === "edit")}>
+              <option value="edit">{tr("Can edit")}</option>
+              <option value="view">{tr("Can view")}</option>
             </select>
-            <button className="btn primary ico" disabled={busy} aria-label="Add person" title="Add person"><Icon name="userPlus" /></button>
+            <button className="btn primary ico" disabled={busy} aria-label={tr("Add person")} title={tr("Add person")}><Icon name="userPlus" /></button>
           </form>
           {note.shares.map((s) => (
             <div key={s.id} className="pendingRow">
               <span>{s.email}</span>
               <select className="roleSel" value={s.can_edit ? "edit" : "view"} aria-label={`Permission for ${s.email}`} disabled={busy} onChange={(e) => run(() => api.updateNoteShare(note.id, s.id, e.target.value === "edit"))}>
-                <option value="edit">Can edit</option>
-                <option value="view">Can view</option>
+                <option value="edit">{tr("Can edit")}</option>
+                <option value="view">{tr("Can view")}</option>
               </select>
               <button className="x show" aria-label={`Remove ${s.email}`} disabled={busy} onClick={() => run(() => api.removeNoteShare(note.id, s.id))}><Icon name="x" size={16} /></button>
             </div>
           ))}
-          <p className="fine">They sign in with Google using that email. People who can edit can change the note, but only you can delete it or change who it is shared with.</p>
+          <p className="fine">{tr("They sign in with Google using that email. People who can edit can change the note, but only you can delete it or change who it is shared with.")}</p>
           {info && <p className="fine" role="status">{info}</p>}
         </section>
         {err && <p className="error" role="alert">{err}</p>}

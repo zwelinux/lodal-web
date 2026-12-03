@@ -15,6 +15,7 @@ import SimpleBar from "./SimpleBar";
 import ViewToggle from "./ViewToggle";
 import { AddSubjectButton, HiddenButton } from "./ToolbarIcons";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 const hue = (id: number) => `hsl(${(id * 67 + 140) % 360} 50% 52%)`;
 
@@ -84,11 +85,11 @@ export default function ProjectView() {
         <SimpleBar />
         <main className="projWrap">
           <p className="error">{error}</p>
-          <Link href="/app/projects" className="btn ico small" aria-label="All projects" title="All projects"><Icon name="back" /></Link>
+          <Link href="/app/projects" className="btn ico small" aria-label={tr("All projects")} title={tr("All projects")}><Icon name="back" /></Link>
         </main>
       </div>
     );
-  if (!data) return <div className="loading">Loading project…</div>;
+  if (!data) return <div className="loading">{tr("Loading project…")}</div>;
 
   const { project, members, invites, tickets } = data;
   const patchLocal = (tid: number, p: Partial<ProjectTicket>) =>
@@ -183,7 +184,7 @@ export default function ProjectView() {
             </div>
           </div>
           {dayTotal > 0 && (
-            <div className="ringBox" role="progressbar" aria-valuemin={0} aria-valuemax={dayTotal} aria-valuenow={dayDone} aria-label="Tickets done">
+            <div className="ringBox" role="progressbar" aria-valuemin={0} aria-valuemax={dayTotal} aria-valuenow={dayDone} aria-label={tr("Tickets done")}>
               <svg viewBox="0 0 110 110" width="84" height="84" aria-hidden="true">
                 <circle cx="55" cy="55" r="46" fill="none" stroke="var(--line)" strokeWidth="11" />
                 <circle
@@ -202,7 +203,7 @@ export default function ProjectView() {
               </svg>
               <span className="ringNum">{Math.round((dayDone / dayTotal) * 100)}%</span>
               <p className="ringCap">
-                {dayDone} of {dayTotal} done
+                {dayDone} {tr("of")} {dayTotal} {tr("done")}
               </p>
             </div>
           )}
@@ -212,7 +213,7 @@ export default function ProjectView() {
           <div className="boardTools">
             <div className="toolIcons">
               <AddSubjectButton onAdd={addSubject} />
-              <HiddenButton groups={[{ label: "Hidden subjects", items: data.hidden_subjects, onRestore: restoreSubject, onDelete: purgeSubject, canRestore: project.is_owner }]} />
+              <HiddenButton groups={[{ label: tr("Hidden subjects"), items: data.hidden_subjects, onRestore: restoreSubject, onDelete: purgeSubject, canRestore: project.is_owner }]} />
               {!phone && (
                 <ViewToggle
                   expanded={view === "week"}
@@ -229,7 +230,7 @@ export default function ProjectView() {
               This project is hidden. Its tickets are kept and do not show in anyone&apos;s planner.
               {project.is_owner && (
                 <button className="btn" onClick={() => run(async () => (await api.restoreProject(id), "Project is visible again."))}>
-                  Show it again
+                  {tr("Show it again")}
                 </button>
               )}
             </div>
@@ -237,7 +238,7 @@ export default function ProjectView() {
           {info && (
             <div className="notice" role="status">
               {info}
-              <button className="iconBtn" aria-label="Dismiss" title="Dismiss" onClick={() => setInfo("")}><Icon name="x" /></button>
+              <button className="iconBtn" aria-label={tr("Dismiss")} title={tr("Dismiss")} onClick={() => setInfo("")}><Icon name="x" /></button>
             </div>
           )}
           {notice && (
@@ -270,8 +271,8 @@ export default function ProjectView() {
           <div className="overlay" onClick={() => setPeopleOpen(false)}>
             <div className="dialog wide" role="dialog" aria-modal="true" aria-labelledby="peopleTitle" onClick={(e) => e.stopPropagation()}>
               <div className="dialogHead">
-                <h2 id="peopleTitle">People</h2>
-                <button className="iconBtn" aria-label="Close" onClick={() => setPeopleOpen(false)}>
+                <h2 id="peopleTitle">{tr("People")}</h2>
+                <button className="iconBtn" aria-label={tr("Close")} onClick={() => setPeopleOpen(false)}>
                   ×
                 </button>
               </div>
@@ -309,7 +310,7 @@ function ProjectName({ project, onRename }: { project: ProjectDetail["project"];
         value={v}
         autoFocus
         onFocus={(e) => e.currentTarget.select()}
-        aria-label="Project name"
+        aria-label={tr("Project name")}
         maxLength={120}
         onChange={(e) => setV(e.target.value.replace(/\n/g, " "))}
         onBlur={save}
@@ -333,8 +334,8 @@ function ProjectName({ project, onRename }: { project: ProjectDetail["project"];
       </h1>
       <button
         className="pencil"
-        aria-label="Rename project"
-        title="Rename"
+        aria-label={tr("Rename project")}
+        title={tr("Rename")}
         onClick={() => {
           setV(project.name);
           setEditing(true);
@@ -412,16 +413,16 @@ function People({ publicUrl, members, invites, isOwner, ownerId, projectId, me, 
             <span>
               {m.name}
               {m.user_id === me && " (you)"}
-              {m.role === "owner" && <small> owner</small>}
+              {m.role === "owner" && <small> {tr("owner")}</small>}
             </span>
             {isOwner && m.user_id !== me && m.user_id !== ownerId && (
               <select className="roleSel" value={m.role} aria-label={`Role of ${m.name}`} onChange={(e) => changeRole(m, e.target.value as "owner" | "member")}>
-                <option value="member">Member</option>
-                <option value="owner">Owner</option>
+                <option value="member">{tr("Member")}</option>
+                <option value="owner">{tr("Owner")}</option>
               </select>
             )}
             {m.user_id !== ownerId && (isOwner || m.user_id === me) && (
-              <button className="x show" aria-label={m.user_id === me ? "Leave project" : `Remove ${m.name}`} onClick={() => remove(m)}>
+              <button className="x show" aria-label={m.user_id === me ? tr("Leave project") : `Remove ${m.name}`} onClick={() => remove(m)}>
                 ×
               </button>
             )}
@@ -432,16 +433,16 @@ function People({ publicUrl, members, invites, isOwner, ownerId, projectId, me, 
       {isOwner && (
         <>
           <form className="inviteForm" onSubmit={invite}>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Friend's email, e.g. friend@gmail.com" aria-label="Friend's email" required autoFocus />
-            <select className="roleSel" value={role} aria-label="Role" onChange={(e) => setRole(e.target.value as "member" | "owner")}>
-              <option value="member">Member</option>
-              <option value="owner">Owner</option>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr("Friend's email, e.g. friend@gmail.com")} aria-label={tr("Friend's email")} required autoFocus />
+            <select className="roleSel" value={role} aria-label={tr("Role")} onChange={(e) => setRole(e.target.value as "member" | "owner")}>
+              <option value="member">{tr("Member")}</option>
+              <option value="owner">{tr("Owner")}</option>
             </select>
-            <button className="btn primary">Invite</button>
+            <button className="btn primary">{tr("Invite")}</button>
           </form>
           {friends.filter((f) => !members.some((m) => m.user_id === f.user) && !invites.some((i) => i.friend === f.user)).length > 0 && (
             <div className="pending">
-              <h3>Invite a friend</h3>
+              <h3>{tr("Invite a friend")}</h3>
               {friends
                 .filter((f) => !members.some((m) => m.user_id === f.user) && !invites.some((i) => i.friend === f.user))
                 .map((f) => (
@@ -455,62 +456,62 @@ function People({ publicUrl, members, invites, isOwner, ownerId, projectId, me, 
                           await api.inviteFriend(projectId, f.user, role);
                           onChange();
                         } catch (x) {
-                          setErr(x instanceof Error ? x.message : "Could not invite.");
+                          setErr(x instanceof Error ? x.message : tr("Could not invite."));
                         }
                       }}
                     >
-                      Invite as {role}
+                      {tr("Invite as")} {role}
                     </button>
                   </div>
                 ))}
             </div>
           )}
           <ShareReport projectId={projectId} url={publicUrl} onChange={onChange} />
-          <p className="fine">Members can see everything and can only change tickets given to them or made by them. Owners can change anything.</p>
+          <p className="fine">{tr("Members can see everything and can only change tickets given to them or made by them. Owners can change anything.")}</p>
           {err && <p className="error">{err}</p>}
           {fresh && (
             <div className="linkBox" role="status">
               <p>
                 {fresh.email_sent ? (
                   <>
-                    We emailed an invitation to <b>{fresh.email}</b>. You can also send them this link yourself. It only works for that email and lasts 7 days.
+                    {tr("We emailed an invitation to")} <b>{fresh.email}</b>{tr(". You can also send them this link yourself. It only works for that email and lasts 7 days.")}
                   </>
                 ) : (
                   <>
-                    We could not send the email to <b>{fresh.email}</b>. Send them this link yourself. It only works for that email and lasts 7 days.
+                    {tr("We could not send the email to")} <b>{fresh.email}</b>{tr(". Send them this link yourself. It only works for that email and lasts 7 days.")}
                   </>
                 )}
               </p>
               <div className="linkRow">
                 <code>{fresh.link}</code>
-                <button className="btn ico" onClick={() => copy(fresh.link)} aria-label={copied === fresh.link ? "Copied" : "Copy link"} title={copied === fresh.link ? "Copied" : "Copy link"}><Icon name={copied === fresh.link ? "check" : "link"} /></button>
+                <button className="btn ico" onClick={() => copy(fresh.link)} aria-label={copied === fresh.link ? tr("Copied") : tr("Copy link")} title={copied === fresh.link ? tr("Copied") : tr("Copy link")}><Icon name={copied === fresh.link ? "check" : "link"} /></button>
               </div>
             </div>
           )}
           {invites.length > 0 && (
             <div className="pending">
-              <h3>Waiting to join</h3>
+              <h3>{tr("Waiting to join")}</h3>
               {invites.map((i) => (
                 <div key={i.id} className="pendingRow">
-                  <span>{i.label}{i.role === "owner" && <small> owner</small>}</span>
+                  <span>{i.label}{i.role === "owner" && <small> {tr("owner")}</small>}</span>
                   {!i.friend && (
                   <button
-                    className="btn ico small" aria-label="Resend email" title="Resend email"
+                    className="btn ico small" aria-label={tr("Resend email")} title={tr("Resend email")}
                     onClick={async () => {
                       setErr("");
                       try {
                         setFresh(await api.invite(projectId, i.email, i.role));
                       } catch (x) {
-                        setErr(x instanceof Error ? x.message : "Could not resend.");
+                        setErr(x instanceof Error ? x.message : tr("Could not resend."));
                       }
                     }}
                   ><Icon name="mail" size={16} /></button>
                   )}
                   {!i.friend && (
-                    <button className="btn ico small" onClick={() => copy(i.link)} aria-label={copied === i.link ? "Copied" : "Copy link"} title={copied === i.link ? "Copied" : "Copy link"}><Icon name={copied === i.link ? "check" : "link"} size={16} /></button>
+                    <button className="btn ico small" onClick={() => copy(i.link)} aria-label={copied === i.link ? tr("Copied") : tr("Copy link")} title={copied === i.link ? tr("Copied") : tr("Copy link")}><Icon name={copied === i.link ? "check" : "link"} size={16} /></button>
                   )}
                   <button
-                    className="btn ico small" aria-label="Cancel invitation" title="Cancel invitation"
+                    className="btn ico small" aria-label={tr("Cancel invitation")} title={tr("Cancel invitation")}
                     onClick={async () => {
                       await api.revokeInvite(projectId, i.id);
                       if (fresh?.id === i.id) setFresh(null);
@@ -542,7 +543,7 @@ function DangerZone({ isOwner, projectId }: { isOwner: boolean; projectId: numbe
         } catch {}
       }}
     >
-      Delete this project
+      {tr("Delete this project")}
     </button>
   );
 }
@@ -567,12 +568,12 @@ function ShareReport({ projectId, url, onChange }: { projectId: number; url: str
 
   return (
     <div className="pending shareBox">
-      <h3>Share a read-only view</h3>
+      <h3>{tr("Share a read-only view")}</h3>
       {url ? (
         <>
-          <p className="fine">Anyone with this link sees this project board, read-only: today, the full schedule and the task titles. They cannot edit, and they never see people, chat or emails.</p>
+          <p className="fine">{tr("Anyone with this link sees this project board, read-only: today, the full schedule and the task titles. They cannot edit, and they never see people, chat or emails.")}</p>
           <div className="shareRow">
-            <input readOnly value={url} aria-label="Public link" onFocus={(e) => e.currentTarget.select()} />
+            <input readOnly value={url} aria-label={tr("Public link")} onFocus={(e) => e.currentTarget.select()} />
             <button
               className="btn"
               onClick={() => {
@@ -582,16 +583,16 @@ function ShareReport({ projectId, url, onChange }: { projectId: number; url: str
                 });
               }}
             >
-              {copied ? "Copied" : "Copy"}
+              {copied ? tr("Copied") : tr("Copy")}
             </button>
           </div>
-          <button className="btn ico small" disabled={busy} onClick={() => set(false)} aria-label="Stop sharing" title="Stop sharing"><Icon name="unlink" size={16} /></button>
+          <button className="btn ico small" disabled={busy} onClick={() => set(false)} aria-label={tr("Stop sharing")} title={tr("Stop sharing")}><Icon name="unlink" size={16} /></button>
         </>
       ) : (
         <>
-          <p className="fine">Make a read-only link to this board, for a client or a friend. You can turn it off any time.</p>
+          <p className="fine">{tr("Make a read-only link to this board, for a client or a friend. You can turn it off any time.")}</p>
           <button className="btn" disabled={busy} onClick={() => set(true)}>
-            Create public link
+            {tr("Create public link")}
           </button>
         </>
       )}

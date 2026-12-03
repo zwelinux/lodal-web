@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { api, token } from "@/lib/api";
 import { effectiveTheme } from "@/lib/theme";
 import LogoMark from "./LogoMark";
+import { tr } from "@/lib/i18n";
+import LanguageSwitch from "./LanguageSwitch";
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const SCRIPT = "https://accounts.google.com/gsi/client";
@@ -22,7 +24,7 @@ declare global {
 /** A small, quiet picture of a day plan: a few tasks, some ticked. */
 function Illustration() {
   return (
-    <svg className="authArt" viewBox="0 0 240 120" role="img" aria-label="A simple day plan with tasks being ticked off">
+    <svg className="authArt" viewBox="0 0 240 120" role="img" aria-label={tr("A simple day plan with tasks being ticked off")}>
       <rect x="20" y="12" width="200" height="96" rx="14" fill="var(--accent-soft)" />
       <rect x="36" y="28" width="52" height="8" rx="4" fill="var(--accent)" />
       {[0, 1, 2].map((i) => (
@@ -95,31 +97,34 @@ export default function AuthForm() {
   return (
     <main className="authPage">
       <div className="authCard">
-        <Link href="/" className="logo">
-          <LogoMark />
-          Lodal
-        </Link>
+        <div className="authTop">
+          <Link href="/" className="logo">
+            <LogoMark />
+            {tr("Lodal")}
+          </Link>
+          <LanguageSwitch />
+        </div>
         <Illustration />
-        <h1>Plan your days, calmly.</h1>
-        <p className="fine authLead">One quiet place for your tasks, projects and notes. Alone or with your team.</p>
+        <h1>{tr("Plan your days, calmly.")}</h1>
+        <p className="fine authLead">{tr("One quiet place for your tasks, projects and notes. Alone or with your team.")}</p>
         <ul className="authPoints">
-          <li>Every subject, every day, on one page</li>
-          <li>Share projects and track progress together</li>
-          <li>Write notes and send a link to clients</li>
+          <li>{tr("Every subject, every day, on one page")}</li>
+          <li>{tr("Share projects and track progress together")}</li>
+          <li>{tr("Write notes and send a link to clients")}</li>
         </ul>
         {hint && (
           <p className="fine">
-            Use the Google account for <b>{hint}</b>.
+            {tr("Use the Google account for")} <b>{hint}</b>.
           </p>
         )}
         {CLIENT_ID ? (
           <div className="googleSlot" aria-busy={busy}>
             <div ref={holder} />
-            {busy && <p className="fine center">One moment…</p>}
+            {busy && <p className="fine center">{tr("One moment…")}</p>}
           </div>
         ) : (
           <p className="error" role="alert">
-            Google sign-in is not set up yet.
+            {tr("Google sign-in is not set up yet.")}
           </p>
         )}
         {error && (
@@ -127,9 +132,9 @@ export default function AuthForm() {
             {error}
           </p>
         )}
-        <p className="fine center">No password to remember. New here? Just continue and we set up your account.</p>
+        <p className="fine center">{tr("No password to remember. New here? Just continue and we set up your account.")}</p>
         <p className="fine center">
-          By continuing you agree to the <Link href="/terms">Terms</Link> and the <Link href="/privacy">Privacy Policy</Link>.
+          {tr("By continuing you agree to the")} <Link href="/terms">{tr("Terms")}</Link> {tr("and the")} <Link href="/privacy">{tr("Privacy Policy")}</Link>.
         </p>
       </div>
     </main>

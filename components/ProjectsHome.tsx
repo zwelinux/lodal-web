@@ -7,6 +7,7 @@ import { api, ApiError, token, type ProjectSummary } from "@/lib/api";
 import HiddenList from "./HiddenList";
 import SimpleBar from "./SimpleBar";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 export default function ProjectsHome() {
   const router = useRouter();
@@ -65,22 +66,22 @@ export default function ProjectsHome() {
     <div className="app narrow">
       <SimpleBar />
       <main className="projWrap">
-        <h1 className="pageTitle">Projects</h1>
+        <h1 className="pageTitle">{tr("Projects")}</h1>
 
         <div className="newProject">
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your projects" aria-label="Search projects" maxLength={120} />
-          <button className="btn primary ico" onClick={create} disabled={busy} aria-label="New project" title="New project"><Icon name="plus" size={20} /></button>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search your projects")} aria-label={tr("Search projects")} maxLength={120} />
+          <button className="btn primary ico" onClick={create} disabled={busy} aria-label={tr("New project")} title={tr("New project")}><Icon name="plus" size={20} /></button>
         </div>
         {msg && (
           <div className="notice" role="status">
             {msg}
-            <button className="iconBtn" aria-label="Dismiss" title="Dismiss" onClick={() => setMsg("")}><Icon name="x" /></button>
+            <button className="iconBtn" aria-label={tr("Dismiss")} title={tr("Dismiss")} onClick={() => setMsg("")}><Icon name="x" /></button>
           </div>
         )}
         {note && showNote && !msg && (
           <div className="notice" role="status">
-            {note === "hidden" ? "Hidden. Everything in it is kept. Bring it back from “Hidden projects” below." : "Deleted."}
-            <button className="iconBtn" aria-label="Dismiss" title="Dismiss" onClick={() => setShowNote(false)}><Icon name="x" /></button>
+            {note === "hidden" ? tr("Hidden. Everything in it is kept. Bring it back from “Hidden projects” below.") : tr("Deleted.")}
+            <button className="iconBtn" aria-label={tr("Dismiss")} title={tr("Dismiss")} onClick={() => setShowNote(false)}><Icon name="x" /></button>
           </div>
         )}
         {error && (
@@ -89,27 +90,27 @@ export default function ProjectsHome() {
           </p>
         )}
 
-        {list === null && !error && <p className="empty">Loading…</p>}
+        {list === null && !error && <p className="empty">{tr("Loading…")}</p>}
         {list && list.length === 0 && (
           <div className="emptyBox">
-            <b>No projects yet</b>
-            <p>Make one for something you do with friends, then invite them by email. Tickets you give to someone show up in their own planner.</p>
+            <b>{tr("No projects yet")}</b>
+            <p>{tr("Make one for something you do with friends, then invite them by email. Tickets you give to someone show up in their own planner.")}</p>
           </div>
         )}
-        {!!list?.length && shown?.length === 0 && <p className="empty">No project with that name.</p>}
+        {!!list?.length && shown?.length === 0 && <p className="empty">{tr("No project with that name.")}</p>}
         <div className="projGrid">
           {shown?.map((p) => (
             <div key={p.id} className="projCardWrap">
             <Link href={`/app/projects/${p.id}`} className="projCard">
               <b>{p.name}</b>
               <span>
-                {p.member_count} {p.member_count === 1 ? "person" : "people"} · {p.open_total} open
+                {p.member_count} {p.member_count === 1 ? "person" : "people"} · {p.open_total} {tr("open")}
               </span>
-              {p.open_assigned_to_me > 0 && <em>{p.open_assigned_to_me} assigned to you</em>}
-              {p.is_owner && <small>You own this</small>}
+              {p.open_assigned_to_me > 0 && <em>{p.open_assigned_to_me} {tr("assigned to you")}</em>}
+              {p.is_owner && <small>{tr("You own this")}</small>}
             </Link>
             {p.is_owner && (
-              <button className="x cardDelete" aria-label={`Delete ${p.name}`} title="Delete" onClick={() => removeProject(p)}><Icon name="x" /></button>
+              <button className="x cardDelete" aria-label={`Delete ${p.name}`} title={tr("Delete")} onClick={() => removeProject(p)}><Icon name="x" /></button>
             )}
             </div>
           ))}
@@ -125,7 +126,7 @@ export default function ProjectsHome() {
               setHidden((l) => l.filter((x) => x.id !== pid));
               setList(await api.projects());
             } catch (e) {
-              setError(e instanceof Error ? e.message : "Could not show it again.");
+              setError(e instanceof Error ? e.message : tr("Could not show it again."));
             }
           }}
         />

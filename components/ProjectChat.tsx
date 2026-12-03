@@ -5,6 +5,7 @@ import { api, chatSocketUrl, token, type ChatMessage } from "@/lib/api";
 import { ChatContent, ChatTools, SaveToNote } from "./ChatExtras";
 import ReportDialog from "./ReportDialog";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 function clock(iso: string): string {
   const d = new Date(iso);
@@ -216,12 +217,12 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
 
   return (
     <>
-      <aside className={`chatPanel ${open ? "open" : ""}`} aria-hidden={!open} aria-label="Project chat">
+      <aside className={`chatPanel ${open ? "open" : ""}`} aria-hidden={!open} aria-label={tr("Project chat")}>
         <header className="chatHead">
           <h2>
-            Chat <span className={`liveDot ${live ? "on" : ""}`} title={live ? "Live" : "Reconnecting…"} />
+            {tr("Chat")} <span className={`liveDot ${live ? "on" : ""}`} title={live ? tr("Live") : tr("Reconnecting…")} />
           </h2>
-          <button className="x show" aria-label="Close chat" onClick={() => setOpen(false)}><Icon name="x" /></button>
+          <button className="x show" aria-label={tr("Close chat")} onClick={() => setOpen(false)}><Icon name="x" /></button>
 </header>
         <div
           className="chatList"
@@ -233,10 +234,10 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
         >
           {hasMore && (
             <button className="linkBtn chatMore" onClick={older}>
-              Show earlier messages
+              {tr("Show earlier messages")}
             </button>
           )}
-          {items.length === 0 && <p className="chatEmpty">No messages yet. Say hello to your team.</p>}
+          {items.length === 0 && <p className="chatEmpty">{tr("No messages yet. Say hello to your team.")}</p>}
           {items.filter((m) => m.user === null || !blockedIds.includes(m.user)).map((m, i, shown) => {
             const prev = shown[i - 1];
             const mine = me !== null ? m.user === me : m.mine;
@@ -245,19 +246,19 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
               <div key={m.id} className={`chatMsg ${mine ? "mine" : ""} ${first ? "first" : ""}`}>
                 {first && (
                   <div className="chatMeta">
-                    <b>{mine ? "You" : m.name}</b> <span>{clock(m.created_at)}</span>
+                    <b>{mine ? tr("You") : m.name}</b> <span>{clock(m.created_at)}</span>
                   </div>
                 )}
                 <div className="chatBubble">
                   <ChatContent text={m.text} file={m.file} meet={m.meet} />
                   {m.text && (
-                    <button className="chatDel chatSaveBtn" aria-label="Save to a note" title="Save to a note" onClick={() => setSaving(m)}><Icon name="notePlus" size={15} /></button>
+                    <button className="chatDel chatSaveBtn" aria-label={tr("Save to a note")} title={tr("Save to a note")} onClick={() => setSaving(m)}><Icon name="notePlus" size={15} /></button>
                   )}
                   {(mine || isOwner) && (
-                    <button className="chatDel" aria-label="Delete message" title="Delete" onClick={() => remove(m)}><Icon name="trash" size={15} /></button>
+                    <button className="chatDel" aria-label={tr("Delete message")} title={tr("Delete")} onClick={() => remove(m)}><Icon name="trash" size={15} /></button>
                   )}
                   {!mine && (
-                    <button className="chatDel chatFlag" aria-label="Report message" title="Report" onClick={() => setReport(m)}><Icon name="flag" size={15} /></button>
+                    <button className="chatDel chatFlag" aria-label={tr("Report message")} title={tr("Report")} onClick={() => setReport(m)}><Icon name="flag" size={15} /></button>
                   )}
                 </div>
               </div>
@@ -282,8 +283,8 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
             value={draft}
             rows={1}
             maxLength={2000}
-            placeholder="Write a message"
-            aria-label="Message"
+            placeholder={tr("Write a message")}
+            aria-label={tr("Message")}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
@@ -292,7 +293,7 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
               }
             }}
           />
-          <button className="btn primary ico" disabled={!draft.trim() || sending} aria-label="Send" title="Send"><Icon name="send" /></button>
+          <button className="btn primary ico" disabled={!draft.trim() || sending} aria-label={tr("Send")} title={tr("Send")}><Icon name="send" /></button>
         </form>
       </aside>
 
@@ -306,7 +307,7 @@ export default function ProjectChat({ projectId, me, isOwner, initialUnread }: {
       )}
       {report && <ReportDialog kind="message" target={report.id} who={report.name} blockUserId={report.user ?? undefined} onClose={() => setReport(null)} onBlocked={() => report.user && setBlockedIds((b) => [...b, report.user as number])} />}
 
-      <button className="chatFab" aria-label={unread ? `Chat, ${unread} new` : "Chat"} aria-expanded={open} title="Chat" onClick={() => setOpen((v) => !v)}>
+      <button className="chatFab" aria-label={unread ? `Chat, ${unread} new` : tr("Chat")} aria-expanded={open} title={tr("Chat")} onClick={() => setOpen((v) => !v)}>
         {open ? (
           <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M5 8l5 5 5-5" />

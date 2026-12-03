@@ -8,6 +8,7 @@ import { ago } from "@/lib/ago";
 import PlannerTabs from "./PlannerTabs";
 import SimpleBar from "./SimpleBar";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 const NOTE_MIME = "application/x-lodal-note";
 
@@ -123,23 +124,23 @@ export default function NotesHome() {
       <SimpleBar />
       <PlannerTabs on="notes" />
       <main className="projWrap">
-        <h1 className="pageTitle">Notes</h1>
+        <h1 className="pageTitle">{tr("Notes")}</h1>
 
         <div className="notesBar">
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your notes" aria-label="Search notes" maxLength={100} />
-          <button className="btn primary ico" onClick={create} disabled={busy} aria-label="New note" title="New note"><Icon name="notePlus" size={20} /></button>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search your notes")} aria-label={tr("Search notes")} maxLength={100} />
+          <button className="btn primary ico" onClick={create} disabled={busy} aria-label={tr("New note")} title={tr("New note")}><Icon name="notePlus" size={20} /></button>
         </div>
 
         {data && (folders.length > 0 || data.mine.length > 0) && (
-          <div className="folderBar" role="tablist" aria-label="Folders">
-            <button className="folderChip add" onClick={addFolder} aria-label="New folder" title="New folder">
+          <div className="folderBar" role="tablist" aria-label={tr("Folders")}>
+            <button className="folderChip add" onClick={addFolder} aria-label={tr("New folder")} title={tr("New folder")}>
               <Icon name="folderPlus" size={20} /></button>
             <button role="tab" aria-selected={folder === null} className={`folderChip ${folder === null ? "on" : ""}`} onClick={() => setFolder(null)}>
-              All
+              {tr("All")}
             </button>
             {folders.length > 0 && (
               <button role="tab" aria-selected={folder === "none"} className={`folderChip ${folder === "none" ? "on" : ""} ${over === "none" ? "over" : ""}`} onClick={() => setFolder("none")} {...drop(null)}>
-                No folder
+                {tr("No folder")}
               </button>
             )}
             {folders.map((f) => (
@@ -151,8 +152,8 @@ export default function NotesHome() {
         )}
         {current && (
           <div className="folderTools">
-            <button className="btn ico small" onClick={renameFolder} aria-label="Rename folder" title="Rename folder"><Icon name="edit" size={16} /></button>
-            <button className="btn ico small dangerLink" onClick={removeFolder} aria-label="Delete folder" title="Delete folder"><Icon name="trash" size={16} /></button>
+            <button className="btn ico small" onClick={renameFolder} aria-label={tr("Rename folder")} title={tr("Rename folder")}><Icon name="edit" size={16} /></button>
+            <button className="btn ico small dangerLink" onClick={removeFolder} aria-label={tr("Delete folder")} title={tr("Delete folder")}><Icon name="trash" size={16} /></button>
           </div>
         )}
 
@@ -161,17 +162,17 @@ export default function NotesHome() {
             {error}
           </p>
         )}
-        {!data && !error && <p className="empty">Loading…</p>}
+        {!data && !error && <p className="empty">{tr("Loading…")}</p>}
         {empty && (
           <div className="emptyBox">
-            <b>{q ? "Nothing found" : "No notes yet"}</b>
-            <p>{q ? "Try other words." : "Make a note for anything you want to remember, like a guide, a checklist or a plan. Share it with a link when a client needs to read it."}</p>
+            <b>{q ? tr("Nothing found") : tr("No notes yet")}</b>
+            <p>{q ? tr("Try other words.") : tr("Make a note for anything you want to remember, like a guide, a checklist or a plan. Share it with a link when a client needs to read it.")}</p>
           </div>
         )}
 
-        {data && folder !== null && mine.length === 0 && !q && <p className="empty">Nothing in this folder yet. Open a note and choose this folder, or press New note.</p>}
-        {data && mine.length > 0 && <NoteGroup title={data.shared.length && folder === null ? "Your notes" : ""} items={mine} />}
-        {data && folder === null && data.shared.length > 0 && <NoteGroup title="Shared with you" items={data.shared} />}
+        {data && folder !== null && mine.length === 0 && !q && <p className="empty">{tr("Nothing in this folder yet. Open a note and choose this folder, or press New note.")}</p>}
+        {data && mine.length > 0 && <NoteGroup title={data.shared.length && folder === null ? tr("Your notes") : ""} items={mine} />}
+        {data && folder === null && data.shared.length > 0 && <NoteGroup title={tr("Shared with you")} items={data.shared} />}
       </main>
     </div>
   );
@@ -189,7 +190,7 @@ function NoteGroup({ title, items }: { title: string; items: NoteListItem[] }) {
             <small>
               {ago(n.updated_at)}
               {n.mine && n.shared && " · Shared"}
-              {!n.mine && ` · ${n.owner} · ${n.can_edit ? "Can edit" : "Can view"}`}
+              {!n.mine && ` · ${n.owner} · ${n.can_edit ? tr("Can edit") : tr("Can view")}`}
             </small>
           </Link>
         ))}

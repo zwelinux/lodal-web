@@ -13,6 +13,7 @@ import NoteProof from "./NoteProof";
 import ShareNote from "./ShareNote";
 import SimpleBar from "./SimpleBar";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 type Status = "saved" | "saving" | "unsaved" | "error" | "conflict";
 const LABEL: Record<Status, string> = { saved: "Saved", saving: "Saving…", unsaved: "Editing…", error: "Not saved. Trying again", conflict: "Not saved" };
@@ -198,11 +199,11 @@ export default function NoteView() {
         <SimpleBar />
         <main className="noteWrap inApp">
           <p className="error">{error}</p>
-          <Link href="/app/notes">← All notes</Link>
+          <Link href="/app/notes">{tr("← All notes")}</Link>
         </main>
       </div>
     );
-  if (!note) return <div className="loading">Loading note…</div>;
+  if (!note) return <div className="loading">{tr("Loading note…")}</div>;
 
   async function createFolder(name: string) {
     try {
@@ -228,39 +229,39 @@ export default function NoteView() {
       <SimpleBar />
       <main className="noteWrap inApp">
         <div className="noteTop">
-          <Link href="/app/notes" className="btn ico small" aria-label="All notes" title="All notes"><Icon name="back" /></Link>
+          <Link href="/app/notes" className="btn ico small" aria-label={tr("All notes")} title={tr("All notes")}><Icon name="back" /></Link>
           <div className="noteActions">
             {canEdit && (
               <span className={`saveState ${status}`} role="status">
-                {LABEL[status]}
+                {tr(LABEL[status])}
               </span>
             )}
             <div className="menuWrap">
-              <button className="iconBtn" aria-label="Note options" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
+              <button className="iconBtn" aria-label={tr("Note options")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}><Icon name="more" size={20} /></button>
               {menu && (
                 <div className="menu" role="menu" onClick={() => setMenu(false)}>
                   {note.is_owner && (
                     <button role="menuitem" onClick={() => setShareOpen(true)}>
-                      {note.public_url || note.shares.length ? "Sharing…" : "Share…"}
+                      {note.public_url || note.shares.length ? tr("Sharing…") : tr("Share…")}
                     </button>
                   )}
                   {canEdit && (
                     <button role="menuitem" onClick={() => setHistoryOpen(true)}>
-                      History
+                      {tr("History")}
                     </button>
                   )}
                   {note.is_owner && (
                     <button role="menuitem" onClick={() => setProofOpen(true)}>
-                      Proof this is yours
+                      {tr("Proof this is yours")}
                     </button>
                   )}
                   {note.is_owner ? (
                     <button role="menuitem" className="danger" onClick={remove}>
-                      Delete note
+                      {tr("Delete note")}
                     </button>
                   ) : (
                     <button role="menuitem" className="danger" onClick={leave}>
-                      Leave note
+                      {tr("Leave note")}
                     </button>
                   )}
                 </div>
@@ -271,7 +272,7 @@ export default function NoteView() {
 
         {conflict && (
           <div className="notice conflict" role="alert">
-            <span>Someone else changed this note while you were writing.</span>
+            <span>{tr("Someone else changed this note while you were writing.")}</span>
             <span className="noticeBtns">
               <button
                 className="btn"
@@ -282,7 +283,7 @@ export default function NoteView() {
                   setStatus("saved");
                 }}
               >
-                Use their version
+                {tr("Use their version")}
               </button>
               <button
                 className="btn"
@@ -292,7 +293,7 @@ export default function NoteView() {
                   touch();
                 }}
               >
-                Keep mine
+                {tr("Keep mine")}
               </button>
             </span>
           </div>
@@ -310,8 +311,8 @@ export default function NoteView() {
             className="noteTitle"
             value={title}
             maxLength={200}
-            placeholder="Untitled"
-            aria-label="Title"
+            placeholder={tr("Untitled")}
+            aria-label={tr("Title")}
             onChange={(e) => {
               const v = e.target.value.replace(/\n/g, " ");
               setTitle(v);
@@ -324,8 +325,8 @@ export default function NoteView() {
           <h1 className="noteTitle ro">{title || "Untitled"}</h1>
         )}
         <p className="noteMeta">
-          {!note.is_owner && <>By {note.owner} · </>}
-          {note.updated_by ? `Last edited by ${note.updated_by} ` : "Edited "}
+          {!note.is_owner && <>{tr("By")} {note.owner} · </>}
+          {note.updated_by ? `Last edited by ${note.updated_by} ` : tr("Edited ")}
           {ago(note.updated_at)}
           {!canEdit && " · You can read this note"}
           {note.in_drive && " · In your Google Drive"}

@@ -1,6 +1,7 @@
 "use client";
 import { CITY, SCENE, WIN, windowAt, type Building } from "@/lib/city";
 import type { PulseLight } from "@/lib/api";
+import { tr } from "@/lib/i18n";
 
 function windowsPath(b: Building): string {
   return b.wins.map((w) => `M${w.x} ${w.y}h${WIN.w}v${WIN.h}h-${WIN.w}z`).join("");
@@ -17,7 +18,7 @@ function Roof({ b }: { b: Building }) {
 /** A night skyline. A lit window is a person who is here right now. Windows with a name can be opened. */
 export default function CityScene({ lights, selected, onSelect }: { lights: PulseLight[]; selected: number | null; onSelect: (slot: number | null) => void }) {
   return (
-    <svg className="cityScene" viewBox={`0 0 ${SCENE.w} ${SCENE.h}`} role="img" aria-label="A city at night. Each lit window is a person planning right now." onClick={() => onSelect(null)}>
+    <svg className="cityScene" viewBox={`0 0 ${SCENE.w} ${SCENE.h}`} role="img" aria-label={tr("A city at night. Each lit window is a person planning right now.")} onClick={() => onSelect(null)}>
       <defs>
         <linearGradient id="citySky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" className="skyTop" />
@@ -49,7 +50,7 @@ export default function CityScene({ lights, selected, onSelect }: { lights: Puls
       {lights.map((l, i) => {
         const w = windowAt(l.slot);
         const open = !!l.nickname;
-        const label = l.mine ? "You" : open ? (l.nickname as string) : "Someone is planning here";
+        const label = l.mine ? tr("You") : open ? (l.nickname as string) : tr("Someone is planning here");
         const pick = () => onSelect(selected === l.slot ? null : l.slot);
         return (
           <g

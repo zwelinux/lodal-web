@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, token, type InvitePreview, type User } from "@/lib/api";
 import LogoMark from "./LogoMark";
+import { tr } from "@/lib/i18n";
 
 export default function InvitePage() {
   const router = useRouter();
@@ -40,46 +41,46 @@ export default function InvitePage() {
       <div className="authCard">
         <Link href="/" className="logo">
           <LogoMark />
-          Lodal
+          {tr("Lodal")}
         </Link>
-        {!preview && !error && <p className="fine">Checking your invitation…</p>}
+        {!preview && !error && <p className="fine">{tr("Checking your invitation…")}</p>}
         {!preview && error && (
           <>
-            <h1>Invitation not found</h1>
+            <h1>{tr("Invitation not found")}</h1>
             <p className="error">{error}</p>
             <Link href="/app" className="btn">
-              Go to Lodal
+              {tr("Go to Lodal")}
             </Link>
           </>
         )}
         {preview && (
           <>
-            <h1>Join “{preview.project}”</h1>
+            <h1>{tr("Join “")}{preview.project}”</h1>
             <p className="fine">
-              {preview.invited_by ? <b>{preview.invited_by}</b> : "A friend"} invited {preview.friend ? "you" : <b>{preview.email}</b>} to work on this project together.
+              {preview.invited_by ? <b>{preview.invited_by}</b> : tr("A friend")} {tr("invited")} {preview.friend ? "you" : <b>{preview.email}</b>} {tr("to work on this project together.")}
             </p>
-            {preview.expired && <p className="error">This invitation has expired. Ask your friend to send a new one.</p>}
-            {preview.accepted && !preview.expired && <p className="fine">This invitation was already used.</p>}
+            {preview.expired && <p className="error">{tr("This invitation has expired. Ask your friend to send a new one.")}</p>}
+            {preview.accepted && !preview.expired && <p className="fine">{tr("This invitation was already used.")}</p>}
 
             {!preview.expired && me === null && (
               <>
                 <p className="fine">
-                  Continue with Google{preview.email ? <> using <b>{preview.email}</b></> : ""} to join. New to Lodal? Your free account is made for you.
+                  {tr("Continue with Google")}{preview.email ? <> {tr("using")} <b>{preview.email}</b></> : ""} {tr("to join. New to Lodal? Your free account is made for you.")}
                 </p>
                 <Link className="btn primary big" href={`/login${qs}`}>
-                  Continue with Google
+                  {tr("Continue with Google")}
                 </Link>
               </>
             )}
             {!preview.expired && me && !wrongAccount && (
               <button className="btn primary big" onClick={accept} disabled={busy}>
-                {busy ? "One moment…" : "Accept invitation"}
+                {busy ? tr("One moment…") : tr("Accept invitation")}
               </button>
             )}
             {!preview.expired && wrongAccount && (
               <>
                 <p className="error">
-                  You are logged in as {me?.email}, but this invitation is for {preview.email}.
+                  {tr("You are logged in as")} {me?.email}{tr(", but this invitation is for")} {preview.email}.
                 </p>
                 <button
                   className="btn primary big"
@@ -91,7 +92,7 @@ export default function InvitePage() {
                     router.replace(`/login${qs}`);
                   }}
                 >
-                  Sign out and switch account
+                  {tr("Sign out and switch account")}
                 </button>
               </>
             )}

@@ -7,6 +7,7 @@ import Icon, { type IconName } from "./Icon";
 import LogoMark from "./LogoMark";
 import ShareBoard from "./ShareBoard";
 import { align, anchor, around, copies, curve, matchSize, nearestAnchor, OPPOSITE, SIDES, SIZES, sizeMarks, strokePath, uid, type BoardData, type BoardNode, type Line, type NodeKind, type Point, type Side } from "@/lib/boards";
+import { tr } from "@/lib/i18n";
 
 type View = { x: number; y: number; z: number };
 type Upload = { key: string; x: number; y: number; w: number; h: number; preview: string; done: number };
@@ -643,27 +644,27 @@ export default function BoardCanvas({ publicToken }: { publicToken?: string }) {
       <header className="boardHead">
         {readOnly && (
           <>
-            <Link href="/" className="logo" aria-label="Lodal">
+            <Link href="/" className="logo" aria-label={tr("Lodal")}>
               <LogoMark />
             </Link>
             <b className="boardName">{title || "Untitled board"}</b>
-            <span className="reportTag">Read-only</span>
+            <span className="reportTag">{tr("Read-only")}</span>
           </>
         )}
         {!readOnly && !embedded && (
-          <Link href="/app/boards" className="iconBtn boardBack" aria-label="All boards" title="All boards">
+          <Link href="/app/boards" className="iconBtn boardBack" aria-label={tr("All boards")} title={tr("All boards")}>
             <Icon name="back" size={20} />
           </Link>
         )}
         {!readOnly && (
           <>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={rename} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} placeholder="Untitled board" aria-label="Board name" maxLength={200} disabled={!loaded} />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={rename} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} placeholder={tr("Untitled board")} aria-label={tr("Board name")} maxLength={200} disabled={!loaded} />
         <span className={`boardStatus ${status}`} role="status">
-          {status === "saved" ? "Saved" : status === "saving" ? "Saving…" : "Offline, will retry"}
+          {status === "saved" ? tr("Saved") : status === "saving" ? tr("Saving…") : tr("Offline, will retry")}
         </span>
-        <button className="iconBtn" onClick={undo} disabled={!past.length} aria-label="Undo" title="Undo"><Icon name="undo" size={20} /></button>
-        <button className="iconBtn" onClick={redo} disabled={!future.length} aria-label="Redo" title="Redo"><Icon name="redo" size={20} /></button>
-        <button className="iconBtn" onClick={() => setSharing(true)} disabled={!loaded} aria-label={shareUrl ? "Sharing: view-only link is on" : "Share"} title={shareUrl ? "Shared (view only)" : "Share"} aria-pressed={!!shareUrl}><Icon name="share" size={20} /></button>
+        <button className="iconBtn" onClick={undo} disabled={!past.length} aria-label={tr("Undo")} title={tr("Undo")}><Icon name="undo" size={20} /></button>
+        <button className="iconBtn" onClick={redo} disabled={!future.length} aria-label={tr("Redo")} title={tr("Redo")}><Icon name="redo" size={20} /></button>
+        <button className="iconBtn" onClick={() => setSharing(true)} disabled={!loaded} aria-label={shareUrl ? "Sharing: view-only link is on" : tr("Share")} title={shareUrl ? "Shared (view only)" : tr("Share")} aria-pressed={!!shareUrl}><Icon name="share" size={20} /></button>
           </>
         )}
       </header>
@@ -739,14 +740,14 @@ export default function BoardCanvas({ publicToken }: { publicToken?: string }) {
               )}
               {n.kind === "image" ? (
                 // eslint-disable-next-line @next/next/no-img-element -- it comes from the person's own Drive through the API
-                <img src={boardImageUrl(n.src ?? "")} alt="Picture on the board" draggable={false} />
+                <img src={boardImageUrl(n.src ?? "")} alt={tr("Picture on the board")} draggable={false} />
               ) : editing === n.id ? (
                 <textarea
                   autoFocus
                   value={n.text}
                   maxLength={2000}
-                  aria-label="Text in the shape"
-                  placeholder={n.kind === "text" ? "Type…" : ""}
+                  aria-label={tr("Text in the shape")}
+                  placeholder={n.kind === "text" ? tr("Type…") : ""}
                   onFocus={(e) => {
                     remember(docRef.current);
                     e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length);
@@ -765,11 +766,11 @@ export default function BoardCanvas({ publicToken }: { publicToken?: string }) {
                   }}
                 />
               ) : (
-                <span>{n.text || (n.kind === "text" ? "Text" : "")}</span>
+                <span>{n.text || (n.kind === "text" ? tr("Text") : "")}</span>
               )}
               {n.kind === "text" && tool === "select" && !readOnly && on.has(n.id) && (
                 // a text has no frame to take hold of, and while typing a drag only selects letters
-                <i className="bGrip" data-hit="node" data-node={n.id} title="Drag to move" aria-hidden="true">
+                <i className="bGrip" data-hit="node" data-node={n.id} title={tr("Drag to move")} aria-hidden="true">
                   <Icon name="move" size={16} />
                 </i>
               )}
@@ -784,21 +785,21 @@ export default function BoardCanvas({ publicToken }: { publicToken?: string }) {
             </div>
           ))}
           {uploads.map((u) => (
-            <div key={u.key} className="bUpload" style={{ left: u.x, top: u.y, width: u.w, height: u.h }} role="status" aria-label="Uploading a picture">
+            <div key={u.key} className="bUpload" style={{ left: u.x, top: u.y, width: u.w, height: u.h }} role="status" aria-label={tr("Uploading a picture")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a preview of the file being sent */}
               <img src={u.preview} alt="" />
               <i className="spinner" />
-              <span>{u.done < 1 ? `${Math.round(u.done * 100)}%` : "Saving to Drive…"}</span>
+              <span>{u.done < 1 ? `${Math.round(u.done * 100)}%` : tr("Saving to Drive…")}</span>
               <b style={{ width: `${Math.round(u.done * 100)}%` }} />
             </div>
           ))}
         </div>
-        {loaded && !readOnly && !uploads.length && !doc.nodes.length && !doc.strokes.length && <p className="boardHint">Add a shape below. Then drag from one of its dots to draw an arrow.</p>}
+        {loaded && !readOnly && !uploads.length && !doc.nodes.length && !doc.strokes.length && <p className="boardHint">{tr("Add a shape below. Then drag from one of its dots to draw an arrow.")}</p>}
       </div>
 
       <div className="boardZoom">
-        <button onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in"><Icon name="plus" /></button>
-        <button onClick={() => zoomBy(0.8)} aria-label="Zoom out" title="Zoom out"><Icon name="minus" /></button>
+        <button onClick={() => zoomBy(1.25)} aria-label={tr("Zoom in")} title={tr("Zoom in")}><Icon name="plus" /></button>
+        <button onClick={() => zoomBy(0.8)} aria-label={tr("Zoom out")} title={tr("Zoom out")}><Icon name="minus" /></button>
       </div>
       {selected.length > 0 && (
         <div className="boardPick">
@@ -817,19 +818,19 @@ export default function BoardCanvas({ publicToken }: { publicToken?: string }) {
               );
             })}
           {picked && picked.kind !== "image" && (
-            <button className="btn ico" onClick={() => setEditing(picked.id)} aria-label="Write in the shape" title="Write in the shape"><Icon name="edit" /></button>
+            <button className="btn ico" onClick={() => setEditing(picked.id)} aria-label={tr("Write in the shape")} title={tr("Write in the shape")}><Icon name="edit" /></button>
           )}
-          <button className="btn ico" onClick={duplicate} aria-label="Duplicate" title="Duplicate (⌘D, or Option + drag)"><Icon name="copy" /></button>
-          <button className="btn ico dangerLink" onClick={remove} aria-label="Delete" title="Delete"><Icon name="trash" /></button>
+          <button className="btn ico" onClick={duplicate} aria-label={tr("Duplicate")} title={tr("Duplicate (⌘D, or Option + drag)")}><Icon name="copy" /></button>
+          <button className="btn ico dangerLink" onClick={remove} aria-label={tr("Delete")} title={tr("Delete")}><Icon name="trash" /></button>
         </div>
       )}
-      {!readOnly && <nav className="canvasTools" aria-label="Drawing tools">
-        <button aria-pressed={tool === "select"} onClick={() => setTool("select")} aria-label="Select and move" title="Select and move"><Icon name="pointer" size={22} /></button>
+      {!readOnly && <nav className="canvasTools" aria-label={tr("Drawing tools")}>
+        <button aria-pressed={tool === "select"} onClick={() => setTool("select")} aria-label={tr("Select and move")} title={tr("Select and move")}><Icon name="pointer" size={22} /></button>
         {SHAPES.map((s) => (
-          <button key={s.kind} onClick={() => add(s.kind)} disabled={!loaded} title={`Add: ${s.label}`} aria-label={`Add: ${s.label}`}><Icon name={s.icon} size={22} /></button>
+          <button key={s.kind} onClick={() => add(s.kind)} disabled={!loaded} title={tr("Add: {name}", { name: tr(s.label) })} aria-label={tr("Add: {name}", { name: tr(s.label) })}><Icon name={s.icon} size={22} /></button>
         ))}
         {pictures && (
-          <button onClick={() => file.current?.click()} disabled={!loaded} title="Add a picture (kept in your Google Drive)" aria-label="Add a picture"><Icon name={uploads.length ? "clock" : "image"} size={22} /></button>
+          <button onClick={() => file.current?.click()} disabled={!loaded} title={tr("Add a picture (kept in your Google Drive)")} aria-label={tr("Add a picture")}><Icon name={uploads.length ? "clock" : "image"} size={22} /></button>
         )}
         <input
           ref={file}
@@ -849,7 +850,7 @@ export default function BoardCanvas({ publicToken }: { publicToken?: string }) {
             setSelected([]);
             setEditing(null);
           }}
-          aria-label="Draw freehand" title="Draw freehand"
+          aria-label={tr("Draw freehand")} title={tr("Draw freehand")}
         ><Icon name="pen" size={22} /></button>
       </nav>}
       {sharing && <ShareBoard boardId={id} url={shareUrl} onChange={setShareUrl} onClose={() => setSharing(false)} />}

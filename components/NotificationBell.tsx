@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type AppNotification } from "@/lib/api";
 import { useDismiss } from "@/lib/useDismiss";
 import Icon from "./Icon";
+import { tr } from "@/lib/i18n";
 
 const freshNonce = () => Date.now(); // a new value each tap, so the same person can be opened again
 
@@ -67,9 +68,9 @@ export default function NotificationBell() {
     <div className="menuWrap bellWrap">
       <button
         className="iconBtn bellBtn"
-        aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}
+        aria-label={unread ? tr("Notifications, {n} new", { n: unread }) : tr("Notifications")}
         aria-expanded={open}
-        title="Notifications"
+        title={tr("Notifications")}
         onClick={() => {
           setOpen((o) => !o);
           if (!open) load();
@@ -82,11 +83,11 @@ export default function NotificationBell() {
         {unread > 0 && <span className="bellBadge">{unread > 9 ? "9+" : unread}</span>}
       </button>
       {open && (
-        <div className="notifPanel" role="dialog" aria-label="Notifications">
+        <div className="notifPanel" role="dialog" aria-label={tr("Notifications")}>
           <div className="notifHead">
-            <b>Notifications</b>
+            <b>{tr("Notifications")}</b>
             {unread > 0 && (
-              <button className="btn ico small" onClick={markAll} aria-label="Mark all as read" title="Mark all as read"><Icon name="checks" size={16} /></button>
+              <button className="btn ico small" onClick={markAll} aria-label={tr("Mark all as read")} title={tr("Mark all as read")}><Icon name="checks" size={16} /></button>
             )}
           </div>
           {items.length === 0 ? (
@@ -104,7 +105,7 @@ export default function NotificationBell() {
                       {n.body && <span>{n.body}</span>}
                       <small>{ago(n.created_at)}</small>
                     </span>
-                    {!n.read && <i className="notifDot" aria-label="New" />}
+                    {!n.read && <i className="notifDot" aria-label={tr("New")} />}
                   </button>
                 </li>
               ))}

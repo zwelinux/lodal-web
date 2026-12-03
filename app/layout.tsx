@@ -1,12 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Noto_Sans_Myanmar } from "next/font/google";
 import "./globals.css";
 import DialogHost from "@/components/DialogHost";
+import LangProvider from "@/components/LangProvider";
 import PwaSetup from "@/components/PwaSetup";
 
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
+  display: "swap",
+});
+
+// JetBrains Mono has no Myanmar letters, so Myanmar text uses Noto Sans Myanmar (the page falls through to it by itself)
+const myanmar = Noto_Sans_Myanmar({
+  variable: "--font-myanmar",
+  subsets: ["myanmar"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -26,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={jetbrains.variable} suppressHydrationWarning>
+    <html lang="my" className={`${jetbrains.variable} ${myanmar.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -35,8 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
-        {children}
-        <DialogHost />
+        <LangProvider>
+          {children}
+          <DialogHost />
+        </LangProvider>
         <PwaSetup />
       </body>
     </html>
