@@ -408,5 +408,6 @@ export const MY: Record<string, string> = {
  "Open this page in Safari.": "ဤစာမျက်နှာကို Safari ဖြင့် ဖွင့်ပါ။",
  "Tap the Share button at the bottom of the screen.": "အောက်ခြေရှိ မျှဝေရန် (Share) ခလုတ်ကို နှိပ်ပါ။",
  "Choose Add to Home Screen, then Add.": "“Add to Home Screen” ကို ရွေးပြီး “Add” ကို နှိပ်ပါ။",
- "Open your browser menu and choose Install app, or Add to Home screen.": "ဘရောက်ဇာ၏ မီနူး (⋮) ကို ဖွင့်ပြီး “Install app” သို့မဟုတ် “Add to Home screen” ကို ရွေးပါ။"
+ "Open your browser menu and choose Install app, or Add to Home screen.": "ဘရောက်ဇာ၏ မီနူး (⋮) ကို ဖွင့်ပြီး “Install app” သို့မဟုတ် “Add to Home screen” ကို ရွေးပါ။",
+ "Google Drive and Calendar are connected at the same time.": "Google Drive နှင့် Calendar ကိုပါ တစ်ခါတည်း ချိတ်ဆက်ပေးပါမည်။"
 };

@@ -150,6 +150,7 @@ export const boardImageUrl = (tokenValue: string) => `${API}/board-images/${enco
 export const chatFileUrl = (tokenValue: string) => `${API}/chat-files/${tokenValue}`;
 
 export const api = {
+  googleCode: (code: string, tz: string) => call<{ token: string; user: User }>("/auth/google/code", { method: "POST", body: body({ code, tz }) }),
   googleLogin: (idToken: string) => call<{ token: string; user: User }>("/auth/google", { method: "POST", body: body({ id_token: idToken }) }),
   logout: () => call<void>("/auth/logout", { method: "POST" }),
   deleteAccount: () => call<void>("/me/delete", { method: "DELETE" }),

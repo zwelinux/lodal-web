@@ -1118,3 +1118,8 @@ html[lang="my"] button, html[lang="my"] .btn, html[lang="my"] .menu button { lin
 @media (max-width: 520px) { .heroActions { flex-direction: column; align-items: stretch; } .heroActions .btn { width: 100%; } }
 .landFoot { margin-top: 0; }
 .landFoot { justify-content: center; gap: 24px; flex-wrap: nowrap; white-space: nowrap; font-size: 13px; }
+
+/* the Google sign-in button: our own, so it can ask for sign-in, Drive and Calendar in one box */
+.googleBtn { display: inline-flex; align-items: center; gap: 12px; width: 100%; max-width: 320px; background: #fff; color: #1f1f1f; border-color: #dadce0; font-weight: 600; }
+.googleBtn:hover:not(:disabled) { background: #f7f8f8; border-color: #c6c9cc; }
+.googleBtn:disabled { opacity: .7; }
